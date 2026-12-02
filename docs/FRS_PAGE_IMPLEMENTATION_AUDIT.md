@@ -42,7 +42,7 @@ This audit reflects code added in the current milestone. It is not a claim that 
 - Approval-based joining is not implemented. Publishing explicitly rejects events configured for approval; choose unique event code.
 - Event image/logo/banner uploads are not implemented; the builder currently accepts image URLs.
 - A designed poster PDF template and public event landing/preview remain outstanding. Browser print / Save as PDF is available but is not a generated branded PDF artifact.
-- Event management still needs edit-after-publish policy, participant removal, aggregated questionnaire response distributions and richer analytics.
+- Event management still needs an explicit edit-after-publish policy, aggregated questionnaire response distributions and richer analytics. Creator-side participant removal is now implemented with participation deactivation and cleanup of pending event requests/recommendations.
 - Capacity enforcement requires concurrent-request/load testing.
 
 ### Matching and networking
