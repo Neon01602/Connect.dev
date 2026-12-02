@@ -1951,3 +1951,55 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 .toast-message{background:#202a16;border:1px solid #53652f;color:#f3f0df}
 @media(max-width:900px){.auth-layout{grid-template-columns:1fr}.auth-story{min-height:230px;padding:25px 24px}.auth-story-copy{margin:35px 0 15px}.auth-story-copy h1{font-size:36px}.auth-story-foot{display:none}.auth-panel{min-height:calc(100vh - 230px)}}
 @media(max-width:680px){.auth-story{min-height:0;padding:23px 22px 20px}.auth-brand{width:190px;min-height:42px}.auth-story-copy{margin:22px 0 0}.auth-story-copy h1{font-size:29px;margin:12px 0 7px}.auth-story-copy p{font-size:11px;line-height:1.65;margin:0}.auth-panel{min-height:0;padding:34px 22px 45px}.auth-form-wrap h2{font-size:28px}}
+
+
+/* Public member profile — align the full viewed profile with the current dark / cream / neon-lime app theme */
+.public-profile-shell{color:#f3f0df}
+.public-profile-shell .journey-top{color:#9da692}
+.public-profile-shell .journey-top a{color:#c8ff00}
+.public-profile-hero{border:1px solid #35432a;background:radial-gradient(ellipse at 88% 8%,#c8ff0018,transparent 38%),linear-gradient(125deg,#151d10 0%,#0e130c 58%,#11180d 100%);box-shadow:0 16px 42px #0005}
+.public-profile-hero-glow{background:#c8ff0024;filter:blur(42px)}
+.public-profile-avatar{border:3px solid #27351b;box-shadow:0 5px 22px #0008;background:linear-gradient(135deg,#789b16,#c8ff00);color:#10130a}
+.public-profile-identity h1{color:#f3f0df}
+.public-profile-headline{color:#b0b9a4}
+.public-profile-headline strong{color:#e9f0df}
+.public-profile-location{color:#9da692}
+.public-profile-hero-footer{border-top-color:#35432a}
+.public-profile-event-tag{background:#202a16;color:#c8ff00;border:1px solid #46562e}
+.public-profile-connect .btn-primary{background:#c8ff00;color:#10130a;border-color:#c8ff00}
+.public-profile-connect .btn-primary:hover{background:#dcff68;color:#10130a}
+.public-profile-connect .pill{background:#202a16;border:1px solid #46562e;color:#dce8c8}
+.public-profile-connect .public-connected-label{background:#1b2a18;border:1px solid #3e6035;color:#a9e39b}
+.public-mutual-pill{background:#202a16;color:#c8ff00;border:1px solid #46562e}
+.public-profile-stat-card,.public-profile-section,.public-profile-side-card{background:#10150f;border:1px solid #303c29;box-shadow:0 8px 24px #0003}
+.public-profile-stat-card>strong{color:#f3f0df}
+.public-profile-stat-card>small,.public-profile-score-note{color:#9da692}
+.public-profile-stat-icon,.public-profile-section-icon{background:#202a16;color:#c8ff00}
+.public-profile-section-heading h2{color:#f3f0df}
+.public-profile-section-heading p{color:#9da692}
+.public-profile-about{color:#c2cbb7}
+.public-profile-skill-tag,.public-profile-interest-tag{background:#1a2414;border:1px solid #3a4a2d;color:#dce8c8}
+.public-profile-empty{background:#141b11;border:1px dashed #46513b;color:#9da692}
+.public-profile-feature{background:#141b11;border:1px solid #303c29}
+.public-profile-feature-icon{background:#202a16;color:#c8ff00}
+.public-profile-feature-copy strong{color:#e8eddf}
+.public-profile-feature-copy small{color:#9da692}
+.public-profile-feature-link{background:#1a2414;border-color:#3a4a2d;color:#c8ff00}
+.public-profile-feature-link:hover{background:#26351a}
+.public-profile-event-context{background:linear-gradient(135deg,#1a2414,#11170f);border:1px solid #34432a}
+.public-profile-event-context>span{color:#c8ff00}
+.public-profile-event-context>strong{color:#f3f0df}
+.public-profile-event-context>small{color:#aab39a}
+.public-profile-side-card .profile-link-button{background:#151d10;border-color:#3a4a2d;color:#d9e7c9}
+.public-profile-side-card .profile-link-button:hover{background:#202a16;border-color:#718b39;color:#c8ff00}
+.public-profile-shell .journey-alert.success{background:#172516;border-color:#385b32;color:#b8e7a9}
+.public-profile-shell .journey-alert.error{background:#301a16;border-color:#67352a;color:#ffc0ad}
+.profile-confirm-backdrop{background:#050805c9;backdrop-filter:blur(8px)}
+.profile-confirm-sheet{background:#10150f;border:1px solid #3a4a2d;color:#f3f0df;box-shadow:0 24px 80px #0009}
+.profile-confirm-sheet h2{color:#f3f0df}
+.profile-confirm-sheet p{color:#b0b9a4}
+.profile-confirm-sheet p strong{color:#e9f0df}
+.profile-confirm-actions .btn-outline{background:#151d10;border-color:#46513b;color:#dce8c8}
+.profile-confirm-actions .btn-primary{background:#c8ff00;border-color:#c8ff00;color:#10130a}
+@media(prefers-reduced-motion:no-preference){.public-profile-stat-card,.public-profile-section,.public-profile-side-card{transition:border-color .18s ease,transform .18s ease}.public-profile-stat-card:hover,.public-profile-section:hover,.public-profile-side-card:hover{border-color:#4b6036}}
+@media(max-width:560px){.public-profile-hero{border-radius:17px}.public-profile-stat-card,.public-profile-section,.public-profile-side-card{border-radius:13px}}
