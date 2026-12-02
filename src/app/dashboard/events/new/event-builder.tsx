@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
@@ -10,7 +10,7 @@ const initialQ=():Q=>({prompt:"",type:"SINGLE_CHOICE",required:false,allowOther:
 const initialSession=():Session=>({title:"",description:"",speaker:"",startsAt:"",endsAt:""});
 const defaults={SHARED_INTERESTS:25,COMPLEMENTARY_SKILLS:25,NETWORKING_GOALS:30,QUESTIONNAIRE_COMPATIBILITY:20};
 
-export default function EventBuilder(){
+export default function EventBuilder({initialEventId}:{initialEventId?:string}){
  const router=useRouter();
  const [step,setStep]=useState(0),[eventId,setEventId]=useState(""),[eventCode,setEventCode]=useState("");
  const [name,setName]=useState(""),[category,setCategory]=useState("Community"),[description,setDescription]=useState("");
@@ -22,7 +22,26 @@ export default function EventBuilder(){
  const [questions,setQuestions]=useState<Q[]>([initialQ()]);
  const [availableIntentions,setAvailableIntentions]=useState<{id:string;label:string}[]>([]),[selectedIntentions,setSelectedIntentions]=useState<string[]>([]);
  const [weights,setWeights]=useState(defaults);
- const [busy,setBusy]=useState(false),[error,setError]=useState(""),[saved,setSaved]=useState(false);
+ const [busy,setBusy]=useState(false),[error,setError]=useState(""),[saved,setSaved]=useState(false),[loadingDraft,setLoadingDraft]=useState(Boolean(initialEventId));
+ useEffect(()=>{if(!initialEventId)return;let active=true;(async()=>{
+  try{
+   const res=await fetch("/api/events/"+initialEventId);const data=await res.json();if(!res.ok)throw new Error(data.error||"Unable to load draft.");
+   const e=data.event;if(e.status!=="DRAFT")throw new Error("Only draft events can be resumed.");
+   if(!active)return;
+   setEventId(e.id);setEventCode(e.accessCode||"");setName(e.name);setCategory(e.category);setDescription(e.description||"");
+   setTheme(e.theme||"");setMotto(e.motto||"");setObjectives(e.objectives||"");
+   setStartsAt(e.startsAt?new Date(e.startsAt).toISOString().slice(0,16):"");setEndsAt(e.endsAt?new Date(e.endsAt).toISOString().slice(0,16):"");
+   setFormat(e.format);setVenue(e.venue||"");setAttendanceUrl(e.attendanceUrl||"");setCapacity(e.capacity?String(e.capacity):"");
+   setVisibility(e.visibility);setJoiningPermission(e.joiningPermission);setJoiningStatus(e.joiningStatus);
+   setPrimary(e.branding?.primary||"#6D5EF5");setSecondary(e.branding?.secondary||"#15152B");
+   setLogoUrl(e.branding?.logoUrl||"");setBannerUrl(e.branding?.bannerUrl||"");
+   setSessions(e.sessions.length?e.sessions.map((s:any)=>({...s,startsAt:new Date(s.startsAt).toISOString().slice(0,16),endsAt:new Date(s.endsAt).toISOString().slice(0,16)})):[initialSession()]);
+   setAvailableIntentions(data.availableIntentions||[]);setSelectedIntentions(e.intentions.map((x:any)=>x.intentionId));
+   const qRes=await fetch("/api/events/"+initialEventId+"/questionnaire");const qData=await qRes.json();
+   if(qRes.ok&&qData.questionnaire?.questions?.length)setQuestions(qData.questionnaire.questions.map((q:any)=>({prompt:q.prompt,type:q.type,required:q.required,allowOther:q.allowOther,options:q.options.filter((o:any)=>!o.isOther).map((o:any)=>o.label)})));
+  }catch(e){if(active)setError(e instanceof Error?e.message:"Unable to load draft.");}
+  finally{if(active)setLoadingDraft(false);}
+ })();return()=>{active=false}},[initialEventId]);
  const steps=["Basic info","Branding","Event details","Agenda","Joining settings","Questionnaire","Matching","Preview & publish"];
  const createDraft=async()=>{
   const res=await fetch("/api/events",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
@@ -35,13 +54,13 @@ export default function EventBuilder(){
   setSelectedIntentions((detailData.availableIntentions||[]).map((x:any)=>x.id));
   return data.event.id as string;
  };
- const saveSetup=async(id:string)=>{
+ const saveSetup=async(id:string,intentionIds=selectedIntentions)=>{
   const res=await fetch("/api/events/"+id,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({
    name,category,description,theme,motto,objectives,startsAt:localIso(startsAt),endsAt:localIso(endsAt),format,venue,attendanceUrl,
    capacity:capacity?Number(capacity):null,visibility,joiningPermission,joiningStatus,
    branding:{logoUrl,bannerUrl,primary,secondary},
    sessions:sessions.filter(s=>s.title.trim()&&s.startsAt&&s.endsAt).map(s=>({...s,startsAt:localIso(s.startsAt),endsAt:localIso(s.endsAt)})),
-   intentions:selectedIntentions,matchingWeights:weights,
+   intentions:intentionIds,matchingWeights:weights,
   })});
   const data=await res.json();if(!res.ok)throw new Error(data.error||"Could not save event setup.");
  };
@@ -80,7 +99,9 @@ export default function EventBuilder(){
   setError("");setBusy(true);
   try{
    const id=eventId||await createDraft();
-   await saveSetup(id);
+   let intentionIds=selectedIntentions;
+   if(!eventId&&!intentionIds.length){const detail=await fetch("/api/events/"+id);const payload=await detail.json();intentionIds=(payload.availableIntentions||[]).map((x:any)=>x.id);setAvailableIntentions(payload.availableIntentions||[]);setSelectedIntentions(intentionIds);}
+   await saveSetup(id,intentionIds);
    if(questions.some(q=>q.prompt.trim()))await saveQuestionnaire(id);
    router.push("/dashboard");
   }catch(e){setError(e instanceof Error?e.message:"Unable to save draft.");}
@@ -88,7 +109,8 @@ export default function EventBuilder(){
  };
  const updateQ=(index:number,patch:Partial<Q>)=>setQuestions(old=>old.map((q,i)=>i===index?{...q,...patch}:q));
  const updateSession=(index:number,patch:Partial<Session>)=>setSessions(old=>old.map((s,i)=>i===index?{...s,...patch}:s));
- return <main className="builder-shell"><header className="builder-header"><Link href="/dashboard">← Dashboard</Link><div><span>CONNECT.DEV EVENT STUDIO</span><h1>Create an event</h1><p>Build your event, publish it and invite the right people.</p></div><button className="btn btn-outline" onClick={saveDraft} disabled={busy}>Save draft</button></header>
+ if(loadingDraft)return <main className="builder-shell"><div className="card">Loading saved draft…</div></main>;
+ return <main className="builder-shell"><header className="builder-header"><Link href="/dashboard">← Dashboard</Link><div><span>CONNECT.DEV EVENT STUDIO</span><h1>{initialEventId?"Resume event setup":"Create an event"}</h1><p>Build your event, publish it and invite the right people.</p></div><button className="btn btn-outline" onClick={saveDraft} disabled={busy}>Save draft</button></header>
   <div className="builder-progress"><div style={{width:((step+1)/steps.length*100)+"%"}}/></div>
   <div className="builder-layout"><aside className="builder-steps">{steps.map((label,index)=><button key={label} className={step===index?"active":index<step?"complete":""} onClick={()=>{if(index<step)setStep(index)}}><span>{index<step?"✓":index+1}</span>{label}</button>)}</aside>
    <section className="card builder-panel"><div className="builder-step-label">STEP {step+1} OF {steps.length}</div><h2>{steps[step]}</h2>
