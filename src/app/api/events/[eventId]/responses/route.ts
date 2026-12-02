@@ -11,7 +11,7 @@ export async function GET(_request:Request,context:{params:Promise<{eventId:stri
  const user=await getCurrentUser();if(!user)return NextResponse.json({error:"Sign in required."},{status:401});
  const {eventId}=await context.params;
  const participation=await prisma.eventParticipation.findUnique({where:{eventId_userId:{eventId,userId:user.id}},include:{responses:{include:{answers:{include:{selections:{include:{option:true}}}}}}}});
- if(!participation)return NextResponse.json({error:"Join this event first."},{status:403});
+ if(!participation||participation.status!=="ACTIVE")return NextResponse.json({error:"Active event participation required."},{status:403});
  return NextResponse.json({responses:participation.responses});
 }
 export async function PUT(request:Request,context:{params:Promise<{eventId:string}>}){
