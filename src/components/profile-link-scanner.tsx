@@ -61,7 +61,7 @@ export default function ProfileLinkScanner({ profile, onApplied }: { profile: Pr
       organisation: profile.organisation || result.company || result.siteName || "",
       location: profile.location || result.location || "",
       about: profile.about || result.bio || result.description || "",
-      avatarUrl: profile.avatarUrl || result.avatarUrl || result.imageUrl || "",
+      avatarUrl: profile.avatarUrl || result.avatarUrl || "",
       skills: [...new Set([...profile.skills, ...(result.skills || [])])].slice(0, 30),
       recentWorks: [...new Set([...profile.recentWorks, ...projectLines])].slice(0, 20),
       links: links.slice(0, 10),
