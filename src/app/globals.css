@@ -517,3 +517,5 @@ textarea.input{min-height:90px;resize:vertical}
 }
 
 .connection-search{max-width:420px;margin:14px 0 8px}
+
+.public-profile-context,.public-profile-connect{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:12px 0}.public-mutual-pill{display:inline-flex;align-items:center;gap:5px;background:#e9f8f0;color:#19734a}
