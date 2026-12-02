@@ -519,3 +519,6 @@ textarea.input{min-height:90px;resize:vertical}
 .connection-search{max-width:420px;margin:14px 0 8px}
 
 .public-profile-context,.public-profile-connect{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:12px 0}.public-mutual-pill{display:inline-flex;align-items:center;gap:5px;background:#e9f8f0;color:#19734a}
+
+.profile-confirm-backdrop{position:fixed;inset:0;z-index:1100;display:flex;align-items:flex-end;justify-content:center;padding:20px;background:#17172b88;backdrop-filter:blur(3px)}.profile-confirm-sheet{width:min(100%,520px);padding:24px;border-radius:18px 18px 14px 14px;background:#fff;box-shadow:0 24px 80px #17172b33}.profile-confirm-sheet h2{margin:8px 0;font-size:22px;letter-spacing:-.5px}.profile-confirm-sheet p{font-size:13px;line-height:1.7;color:#77778b}.profile-confirm-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+@media(min-width:700px){.profile-confirm-backdrop{align-items:center}.profile-confirm-sheet{border-radius:18px}}
