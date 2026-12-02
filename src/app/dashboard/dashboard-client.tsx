@@ -21,6 +21,28 @@ type EventApiRecord = {
   accessCode?: string | null; _count?: { participations: number };
 };
 
+type ProfileData = {
+  displayName: string; designation: string; organisation: string; location: string;
+  about: string; avatarUrl: string; recentWorks: string[]; achievements: string[];
+  skills: string[]; interests: string[]; links: { platform: string; url: string }[];
+};
+type ProfileForm = {
+  displayName: string; designation: string; organisation: string; location: string;
+  about: string; avatarUrl: string; recentWorks: string; achievements: string;
+  skills: string; interests: string; links: string;
+};
+const emptyProfile: ProfileData = {
+  displayName: "", designation: "", organisation: "", location: "", about: "",
+  avatarUrl: "", recentWorks: [], achievements: [], skills: [], interests: [], links: [],
+};
+const profileToForm = (profile: ProfileData): ProfileForm => ({
+  displayName: profile.displayName, designation: profile.designation, organisation: profile.organisation,
+  location: profile.location, about: profile.about, avatarUrl: profile.avatarUrl,
+  recentWorks: profile.recentWorks.join("\\n"), achievements: profile.achievements.join("\\n"),
+  skills: profile.skills.join(", "), interests: profile.interests.join(", "),
+  links: profile.links.map(link => link.platform + "|" + link.url).join("\\n"),
+});
+
 const navigation = [
   { label: "Home", icon: LayoutDashboard, group: "OVERVIEW" },
   { label: "Events", icon: CalendarDays, group: "OVERVIEW" },
@@ -66,6 +88,11 @@ export default function DashboardClient({ userName, userId }: { userName: string
   const [qrCodeValue, setQrCodeValue] = useState("");
   const [loggingOut, setLoggingOut] = useState(false);
   const [eventBusy, setEventBusy] = useState(false);
+  const [profile, setProfile] = useState<ProfileData>(emptyProfile);
+  const [profileForm, setProfileForm] = useState<ProfileForm>(profileToForm(emptyProfile));
+  const [profileEditorOpen, setProfileEditorOpen] = useState(false);
+  const [profileLoading, setProfileLoading] = useState(true);
+  const [profileSaving, setProfileSaving] = useState(false);
 
   const mapEvent = useCallback((event: EventApiRecord): EventItem => ({
     id: event.id, name: event.name, category: event.category,
@@ -93,6 +120,24 @@ export default function DashboardClient({ userName, userId }: { userName: string
       .catch(() => { if (!cancelled) setNotice("Your events could not be loaded. Please refresh the page."); });
     return () => { cancelled = true; };
   }, [mapEvent]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/profile", { cache: "no-store" })
+      .then(async response => {
+        if (!response.ok) throw new Error("Unable to load your profile.");
+        return response.json() as Promise<{ profile: ProfileData | null }>;
+      })
+      .then(data => {
+        if (cancelled) return;
+        const loaded = data.profile || { ...emptyProfile, displayName: userName };
+        setProfile(loaded);
+        setProfileForm(profileToForm(loaded));
+      })
+      .catch(() => { if (!cancelled) toast("Your profile could not be loaded. Please refresh the page."); })
+      .finally(() => { if (!cancelled) setProfileLoading(false); });
+    return () => { cancelled = true; };
+  }, [userName]);
 
   useEffect(() => {
     const incomingCode = searchParams.get("join");
@@ -194,6 +239,46 @@ export default function DashboardClient({ userName, userId }: { userName: string
     } finally { setEventBusy(false); }
   };
 
+  const openProfileEditor = () => {
+    setProfileForm(profileToForm(profile));
+    setProfileEditorOpen(true);
+  };
+
+  const saveProfile = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (profileSaving) return;
+    const parseLines = (value: string) => value.split(/\\r?\\n/).map(item => item.trim()).filter(Boolean);
+    const parseList = (value: string) => value.split(",").map(item => item.trim()).filter(Boolean);
+    const links = parseLines(profileForm.links).map(line => {
+      const separator = line.indexOf("|");
+      return { platform: separator >= 0 ? line.slice(0, separator).trim() : "Website", url: separator >= 0 ? line.slice(separator + 1).trim() : line.trim() };
+    });
+    setProfileSaving(true);
+    try {
+      const response = await fetch("/api/profile", {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          displayName: profileForm.displayName, designation: profileForm.designation,
+          organisation: profileForm.organisation, location: profileForm.location,
+          about: profileForm.about, avatarUrl: profileForm.avatarUrl,
+          recentWorks: parseLines(profileForm.recentWorks), achievements: parseLines(profileForm.achievements),
+          skills: parseList(profileForm.skills), interests: parseList(profileForm.interests), links,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Unable to save your profile.");
+      const refreshed = await fetch("/api/profile", { cache: "no-store" });
+      if (!refreshed.ok) throw new Error("Profile saved, but could not reload it. Refresh the page.");
+      const result = await refreshed.json() as { profile: ProfileData };
+      setProfile(result.profile);
+      setProfileForm(profileToForm(result.profile));
+      setProfileEditorOpen(false);
+      toast("Profile updated successfully.");
+    } catch (error) {
+      toast(error instanceof Error ? error.message : "Unable to save your profile.");
+    } finally { setProfileSaving(false); }
+  };
+
   const handleLogout = async () => {
     if (loggingOut) return;
     setLoggingOut(true);
@@ -285,8 +370,24 @@ export default function DashboardClient({ userName, userId }: { userName: string
           {active === "Mutual matches" && <div className="card"><EmptyState icon={<Sparkles size={24}/>} title="No mutual matches yet" body="Mutual matches are relevance signals from shared event participation, not confirmed connections. Join an event to get started."/></div>}
           {active === "Connections" && <div className="card"><EmptyState icon={<Handshake size={24}/>} title="Your connections will appear here" body="When you send a connection request and the other person accepts it, your connection will be listed here."/></div>}
 
-          {active === "My profile" && <div className="profile-layout"><section className="card"><div className="profile-header"><div className="avatar profile-avatar">{initials}</div><div><div className="section-title">{userName}</div><div className="section-note">Your universal Connect.dev profile</div></div></div><div className="field"><label>Display name</label><input className="input" value={userName} readOnly/></div><div className="field"><label>Professional headline</label><input className="input" placeholder="Add a professional headline" disabled/></div><div className="field"><label>Organisation</label><input className="input" placeholder="Add your organisation" disabled/></div><div className="field"><label>Location</label><input className="input" placeholder="Add your location" disabled/></div><div className="field"><label>About</label><textarea className="input" placeholder="Tell people a little about yourself" disabled/></div><p className="profile-coming-soon">Profile editing will be enabled when profile update APIs are connected.</p></section><section className="card"><div className="section-title">Your interests</div><p className="section-note">No interests added yet.</p><div className="profile-empty-note">Your universal profile starts with only the name you provided during registration. Event-specific questionnaire answers stay separate.</div></section></div>}
+          {active === "My profile" && <div className="profile-layout">
+            <section className="card">
+              <div className="profile-header">
+                <div className="avatar profile-avatar" role={profile.avatarUrl ? "img" : undefined} aria-label={profile.avatarUrl ? profile.displayName + " profile picture" : undefined} style={profile.avatarUrl ? { backgroundImage: "url(\\\"" + profile.avatarUrl + "\\\")", backgroundSize: "cover", backgroundPosition: "center" } : undefined}>{!profile.avatarUrl && (profile.displayName || userName).split(/\\s+/).map(part => part[0]).slice(0,2).join("").toUpperCase()}</div>
+                <div><div className="section-title">{profile.displayName || userName}</div><div className="section-note">{profile.designation || "Add a professional designation"}{profile.organisation ? " · " + profile.organisation : ""}</div><div className="section-note">{profile.location || "Location not added"}</div></div>
+              </div>
+              {profileLoading ? <p className="section-note">Loading your profile…</p> : <>
+                <div className="profile-section"><div className="section-title">About</div><p>{profile.about || "No About information added yet."}</p></div>
+                <div className="profile-section"><div className="section-title">Recent Works</div>{profile.recentWorks.length ? <ul>{profile.recentWorks.map((item,index)=><li key={index}>{item}</li>)}</ul> : <p className="section-note">No recent works added yet.</p>}</div>
+                <div className="profile-section"><div className="section-title">Achievements</div>{profile.achievements.length ? <ul>{profile.achievements.map((item,index)=><li key={index}>{item}</li>)}</ul> : <p className="section-note">No achievements added yet.</p>}</div>
+                <div className="profile-section"><div className="section-title">Interests & Skills</div><div className="toolbar-actions">{[...profile.interests,...profile.skills].map((item,index)=><span className="pill" key={item + index}>{item}</span>)}</div>{!profile.interests.length && !profile.skills.length && <p className="section-note">No interests or skills added yet.</p>}</div>
+                <div className="profile-section"><div className="section-title">Social & Code Links</div>{profile.links.length ? profile.links.map((link,index)=><p key={index}><strong>{link.platform}: </strong><a href={link.url} target="_blank" rel="noreferrer">{link.url}</a></p>) : <p className="section-note">No social or code links added yet.</p>}</div>
+              </>}
+            </section>
+            <section className="card"><div className="section-title">Network Overview</div><div className="settings-row"><div><strong>Connections</strong><p>Your accepted connections</p></div><span className="pill">Not available yet</span></div><div className="settings-row"><div><strong>Events attended</strong><p>Events you have joined</p></div><span className="pill">{events.filter(event => !event.isOwner).length}</span></div><div className="profile-empty-note">This is your universal profile. Event questionnaire answers and networking intentions remain separate for each event.</div></section>
+          </div>}
           {active === "Settings" && <div className="settings-layout">
+            <section className="card"><div className="section-head"><div><div className="section-title">My profile</div><p className="section-note">Edit the professional identity displayed on your Profile page.</p></div><button className="btn btn-primary" type="button" onClick={openProfileEditor}><Users size={14}/> Edit profile</button></div><div className="settings-row"><div><strong>{profile.displayName || userName}</strong><p>{profile.designation || "No designation added"}</p></div><span className="pill">Universal profile</span></div></section>
             <section className="card"><div className="section-title">Account & security</div><p className="section-note">Manage the account you use across all Connect.dev events.</p><div className="settings-row"><div><strong>Signed in as</strong><p>{userName}</p></div><span className="pill">Personal account</span></div><div className="settings-row"><div><strong>Password & email</strong><p>Update credentials and verification status.</p></div><span className="section-note">Account controls coming next</span></div></section>
             <section className="card"><div className="section-title">Privacy & visibility</div><p className="section-note">Your email and private information are not shown to other participants by default.</p><div className="settings-row"><div><strong>Profile discoverability</strong><p>Control whether other event participants can discover your profile.</p></div><span className="section-note">Default settings</span></div><div className="settings-row"><div><strong>Profile field visibility</strong><p>Choose which profile details and links are visible.</p></div><span className="section-note">Controls coming next</span></div></section>
             <section className="card settings-danger"><div><div className="section-title">Session</div><p className="section-note">End your current Connect.dev session on this device.</p></div><button className="btn btn-danger" onClick={handleLogout} disabled={loggingOut}><LogOut size={14}/>{loggingOut ? "Logging out…" : "Log out"}</button></section>
@@ -303,6 +404,21 @@ export default function DashboardClient({ userName, userId }: { userName: string
         <button className={mobileMore ? "mobile-nav-item active" : "mobile-nav-item"} onClick={() => setMobileMore(value => !value)}><Menu size={19}/><span>More</span></button>
       </nav>
       {mobileMore && <div className="mobile-more-backdrop" onClick={() => setMobileMore(false)}><div className="mobile-more-sheet" onClick={event => event.stopPropagation()}><div className="mobile-sheet-heading"><strong>More sections</strong><button className="icon-button" onClick={() => setMobileMore(false)}><X size={16}/></button></div>{navigation.filter(item => !primaryMobile.includes(item.label)).map(({label,icon:Icon}) => <button key={label} className="mobile-more-link" onClick={() => selectSection(label)}><Icon size={17}/>{label}<ChevronRight size={15}/></button>)}<button className="mobile-more-link" onClick={() => openGuide(active)}><HelpCircle size={17}/>Guided tour & help<ChevronRight size={15}/></button></div></div>}
+
+      {profileEditorOpen && <Modal title="Edit profile" subtitle="These details form your universal Connect.dev identity and are separate from event questionnaires." close={() => setProfileEditorOpen(false)}><form onSubmit={saveProfile}>
+        <Field label="Display name *"><input className="input" required minLength={2} maxLength={80} value={profileForm.displayName} onChange={event => setProfileForm(form => ({...form,displayName:event.target.value}))}/></Field>
+        <Field label="Designation"><input className="input" maxLength={120} value={profileForm.designation} onChange={event => setProfileForm(form => ({...form,designation:event.target.value}))} placeholder="e.g. Cloud Engineer / Student"/></Field>
+        <Field label="Organisation"><input className="input" maxLength={120} value={profileForm.organisation} onChange={event => setProfileForm(form => ({...form,organisation:event.target.value}))} placeholder="Company, university or organisation"/></Field>
+        <Field label="Location"><input className="input" maxLength={120} value={profileForm.location} onChange={event => setProfileForm(form => ({...form,location:event.target.value}))} placeholder="City, country"/></Field>
+        <Field label="Profile picture URL"><input className="input" type="url" value={profileForm.avatarUrl} onChange={event => setProfileForm(form => ({...form,avatarUrl:event.target.value}))} placeholder="https://..."/></Field>
+        <Field label={"About (" + profileForm.about.length + "/500)"}><textarea className="input" maxLength={500} value={profileForm.about} onChange={event => setProfileForm(form => ({...form,about:event.target.value}))} placeholder="Tell people about your professional background and goals."/></Field>
+        <Field label="Skills (comma separated)"><input className="input" value={profileForm.skills} onChange={event => setProfileForm(form => ({...form,skills:event.target.value}))} placeholder="AWS, Python, Data Engineering"/></Field>
+        <Field label="Interests (comma separated)"><input className="input" value={profileForm.interests} onChange={event => setProfileForm(form => ({...form,interests:event.target.value}))} placeholder="Cloud, AI, Startups"/></Field>
+        <Field label="Recent works (one per line)"><textarea className="input" value={profileForm.recentWorks} onChange={event => setProfileForm(form => ({...form,recentWorks:event.target.value}))} placeholder="Project or work title — short summary"/></Field>
+        <Field label="Achievements (one per line)"><textarea className="input" value={profileForm.achievements} onChange={event => setProfileForm(form => ({...form,achievements:event.target.value}))} placeholder="Award, certification or milestone"/></Field>
+        <Field label="Social & code links (one per line: Platform|URL)"><textarea className="input" value={profileForm.links} onChange={event => setProfileForm(form => ({...form,links:event.target.value}))} placeholder={"GitHub|https://github.com/username\\nLinkedIn|https://linkedin.com/in/username"}/></Field>
+        <div className="modal-actions"><button type="button" className="btn btn-outline" onClick={() => setProfileEditorOpen(false)}>Cancel</button><button className="btn btn-primary" type="submit" disabled={profileSaving}>{profileSaving ? "Saving…" : "Save profile"}</button></div>
+      </form></Modal>}
 
       {create && <Modal title="Create an event" subtitle="Start with the basics. You can add branding, agenda, questionnaire and matching preferences as the event builder is completed." close={() => setCreate(false)}><form onSubmit={createEvent}><Field label="Event name *"><input className="input" required value={name} onChange={event => setName(event.target.value)} placeholder="Name your event"/></Field><Field label="Description"><textarea className="input" value={description} onChange={event => setDescription(event.target.value)} placeholder="What is this event about?"/></Field><Field label="Start date"><input className="input" type="date" required value={date} onChange={event => setDate(event.target.value)}/></Field><Field label="Venue / location"><input className="input" value={place} onChange={event => setPlace(event.target.value)} placeholder="City, venue or online"/></Field><div className="modal-actions"><button type="button" className="btn btn-outline" onClick={() => setCreate(false)}>Cancel</button><button className="btn btn-primary" type="submit" disabled={eventBusy || !date}>{eventBusy ? "Saving…" : "Save draft"} <ArrowRight size={13}/></button></div></form></Modal>}
       {join && <Modal title="Join an event" subtitle="Scan the event QR code or enter the unique event code. The code is not submitted until you continue." close={() => { setJoin(false); setScannerOpen(false); }}><div className="toolbar-actions"><button type="button" className="btn btn-outline" onClick={() => setScannerOpen(value => !value)}><ScanLine size={14}/>{scannerOpen ? "Hide scanner" : "Scan QR code"}</button></div>{scannerOpen && <EventQrScanner onDetected={handleScannedCode} onClose={() => setScannerOpen(false)}/>}<form onSubmit={joinEvent}><Field label="Event code"><input className="input" value={code} onChange={event => setCode(event.target.value.toUpperCase())} placeholder="e.g. AIS-2026-X7"/></Field><div className="modal-actions"><button type="button" className="btn btn-outline" onClick={() => { setJoin(false); setScannerOpen(false); }}>Cancel</button><button className="btn btn-primary" type="submit" disabled={!code.trim() || eventBusy}>{eventBusy ? "Joining…" : "Join event"} <ArrowRight size={13}/></button></div></form></Modal>}
