@@ -22,7 +22,7 @@ The branch currently has a public landing page, login, registration, and one aut
 | 403 / 404 | `/403`, `/404` | Missing / framework fallback only | Add branded screens and ownership-denied states |
 | Home | `/dashboard` | Shell + empty state | Connect real joined events, counts, Live Now and recent events |
 | Events central | `/dashboard/events` | Dashboard section placeholder | Dedicated route/data; Joined and My Created tabs |
-| Join Event / QR scanner | `/dashboard/events/join` | Modal with manual code placeholder; QR explicitly “to be added” | Camera permission, QR decode, server validation, duplicate join handling |
+| Join Event / QR scanner | Join modal in dashboard | QR camera utility and manual code input added; code submission still shows an explicit not-connected message | Connect scan result to a server-side join validation API; add duplicate join handling and HTTPS/device testing |
 | Event Welcome | `/dashboard/events/[eventId]/welcome` | Missing | Event details/agenda and explicit join action |
 | Event Questionnaire | `/dashboard/events/[eventId]/questionnaire` | Missing | Dynamic builder rendering, conditional Other and persistence |
 | Networking Intentions | `/dashboard/events/[eventId]/intentions` | Missing | Configurable choices and participation-scoped save |
@@ -35,7 +35,7 @@ The branch currently has a public landing page, login, registration, and one aut
 | Connections | `/dashboard/connections` | Empty placeholder | Accepted-only list, search and remove |
 | My Profile | `/dashboard/profile` | Read-only placeholder | Profile CRUD, uploads, links, visibility and network overview |
 | Notifications | `/dashboard/notifications` | Bell toast only | Persistent notifications, filters and read state |
-| Settings | `/dashboard/settings` | Placeholder | Account, privacy, verification, links, Logout and delete account |
+| Settings | Settings dashboard section | Logout action now calls existing `POST /api/auth/logout`; account/privacy sections remain informational | Implement editable account, privacy, verification, social links and delete-account workflows |
 | Delete Account | Settings dialog | Missing | Confirmation, live-event policy, deletion/anonymisation |
 | Create Event wizard | Events → Create | Basic local-only modal | Full multi-step wizard and server persistence |
 | Basic Info & Branding | Wizard steps 1–2 | Missing | Fields, uploads, theme and draft save |
@@ -44,7 +44,7 @@ The branch currently has a public landing page, login, registration, and one aut
 | Questionnaire Builder | Wizard step 6 | Missing | 20-question builder, types, options, Other and preview |
 | Matching Configuration | Wizard step 7 | Missing | Categories, question selection, weights and preview |
 | Event Preview / Draft / Publish | Wizard steps 8–9 | Missing | Validation, confirmation, publish lifecycle |
-| Published QR / Event Code | Post-publish | Missing | Unique code, QR PNG, poster PDF, share and full-screen display |
+| Published QR / Event Code | Post-publish | QR PNG generator utility added for a manually supplied event code; no publish-issued code yet | Generate/store unique code during publish; expose QR from published event, download, poster PDF, share and full-screen display |
 | My Created Events | Events tab | Empty placeholder | Persisted created-event list and status actions |
 | Manage Event | `/dashboard/events/[eventId]/manage` | Missing | Owner-only statistics, responses, attendee feed, close/export/update |
 
@@ -53,18 +53,18 @@ The branch currently has a public landing page, login, registration, and one aut
 ### QR generation
 - FRS requirement: after publish, generate a unique event code and QR payload; expose Download PNG, Print Poster PDF, Copy/Share Code and Display QR.
 - Also expose Show QR from My Created Events and Manage Event.
-- Current branch: Prisma Event has `accessCodeHash` and `qrPayload` fields, but no publish flow, generator UI, download/share UI, or verified generation endpoint was found.
-- Verdict: **Not implemented**.
+- Current branch: a QR PNG generator utility now renders a Connect.dev dashboard join URL from a manually entered event code and supports PNG download/copy-code. It is not yet connected to event publishing or persisted event codes; poster PDF, share and full-screen display are not implemented.
+- Verdict: **Partially implemented (standalone utility only)**.
 
 ### QR scanning
 - FRS requirement: Scan QR tab, browser camera viewfinder, explicit permission, HTTPS, rear-camera preference on phones, Connect.dev payload validation, invalid QR rejection, manual code fallback.
-- Current branch: join modal only accepts a typed code and explicitly says QR joining will be added.
-- Verdict: **Not implemented**.
+- Current branch: a camera scanner utility using the browser BarcodeDetector API now attempts rear-camera scanning and extracts Connect.dev event codes; unsupported browsers and camera failures show manual-entry fallback. QR URLs open the dashboard Join modal. The final server validation/join endpoint is not connected, and BarcodeDetector availability varies by browser.
+- Verdict: **Partially implemented (camera decode/UI only; no server join)**.
 
 ### Logout in Settings
-- Current branch: server endpoint `POST /api/auth/logout` exists and calls `destroySession()`.
-- Current Settings section is only an empty-state placeholder; it does not invoke the endpoint.
-- Verdict: **Backend endpoint exists; Settings UI/action is not implemented**.
+- Current branch: Settings now includes a Log out action that POSTs to `/api/auth/logout`, then redirects to `/login`. The endpoint calls `destroySession()`.
+- Other Settings controls remain incomplete.
+- Verdict: **Logout UI and endpoint wired; end-to-end browser verification pending**.
 
 ## Navigation and product-model checks
 
