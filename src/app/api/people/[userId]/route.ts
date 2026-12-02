@@ -6,8 +6,13 @@ export async function GET(_request:Request,context:{params:Promise<{userId:strin
  const user=await getCurrentUser();if(!user)return NextResponse.json({error:"Sign in required."},{status:401});
  const {userId}=await context.params;
  if(userId===user.id)return NextResponse.json({error:"Use My Profile to view your own profile."},{status:400});
- const shared=await prisma.eventParticipation.findFirst({where:{userId,status:"ACTIVE",event:{participations:{some:{userId:user.id,status:"ACTIVE"}}}},select:{eventId:true,event:{select:{name:true}}}});
+ const shared=await prisma.eventParticipation.findFirst({where:{userId,status:"ACTIVE",event:{participations:{some:{userId:user.id,status:"ACTIVE"}}}},select:{id:true,eventId:true,event:{select:{name:true}}}});
  if(!shared)return NextResponse.json({error:"You can view profiles of active participants in your events."},{status:403});
+ const currentParticipation=await prisma.eventParticipation.findUnique({where:{eventId_userId:{eventId:shared.eventId,userId:user.id}},select:{id:true}});
+ const mutualMatch=currentParticipation?await prisma.mutualMatch.findFirst({where:{eventId:shared.eventId,OR:[
+  {participantLow:currentParticipation.id,participantHigh:shared.id},
+  {participantLow:shared.id,participantHigh:currentParticipation.id},
+ ]},select:{id:true}}):null;
  const profile=await prisma.profile.findUnique({where:{userId},include:{skills:true,interests:true,links:true}});
  if(!profile||!profile.discoverable)return NextResponse.json({error:"This profile is unavailable."},{status:404});
  const [connection,request,totalConnections]=await Promise.all([
@@ -21,7 +26,7 @@ export async function GET(_request:Request,context:{params:Promise<{userId:strin
   userId,displayName:profile.displayName,headline:profile.headline,organisation:profile.organisation,
   location:profile.location,about:profile.about,avatarUrl:profile.avatarUrl,recentWorks:profile.recentWorks,
   achievements:profile.achievements,skills:profile.skills.map(x=>x.name),interests:profile.interests.map(x=>x.name),
-  links:profile.links.map(x=>({platform:x.platform,url:x.url})),event:shared.event,
+  links:profile.links.map(x=>({platform:x.platform,url:x.url})),event:{...shared.event,id:shared.eventId},eventId:shared.eventId,mutualMatch:Boolean(mutualMatch),
   totalConnections,popularityScore,
   connectionStatus:connection?"CONNECTED":request?(request.senderId===user.id?"REQUEST_SENT":"REQUEST_RECEIVED"):"NONE",
  }});
