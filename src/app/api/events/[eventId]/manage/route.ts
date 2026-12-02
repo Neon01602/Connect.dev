@@ -13,11 +13,12 @@ export async function GET(_request:Request,context:{params:Promise<{eventId:stri
  if(!event)return NextResponse.json({error:"Event not found."},{status:404});
  if(event.createdById!==user.id)return NextResponse.json({error:"Only the event creator can manage it."},{status:403});
  const {accessCodeHash:_hash,qrPayload,...safe}=event;
+ const pendingRequests=await prisma.connectionRequest.count({where:{eventId,status:"PENDING"}});
  return NextResponse.json({event:safe,stats:{
   participants:event._count.participations,
   questionnaireCompleted:event.participations.filter(p=>p.questionnaireCompletedAt).length,
   intentionsCompleted:event.participations.filter(p=>p.intentionsCompletedAt).length,
-  pendingRequests:event._count.requests,
+  pendingRequests,
  }});
 }
 export async function PATCH(request:Request,context:{params:Promise<{eventId:string}>}){
