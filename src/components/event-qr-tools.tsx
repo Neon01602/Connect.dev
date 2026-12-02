@@ -46,6 +46,8 @@ export function EventQrGenerator({ eventCode }: { eventCode: string }) {
 
 export function EventQrScanner({ onDetected, onClose }: { onDetected: (code: string) => void; onClose: () => void }) {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const onDetectedRef = useRef(onDetected);
+  onDetectedRef.current = onDetected;
   const [message, setMessage] = useState("Starting camera…");
   const [unsupported, setUnsupported] = useState(false);
 
