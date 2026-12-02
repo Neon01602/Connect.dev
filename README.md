@@ -25,6 +25,9 @@ An event-based professional networking platform. Participants join event spaces,
 
 The initial application commit includes:
 
+- Public marketing landing page with Create account and Sign in entry points
+- Account registration and sign-in pages connected to the session-auth APIs
+- Authenticated participant dashboard at `/dashboard` (the dashboard cards still use preview data)
 - Responsive participant dashboard and navigation
 - Event list and create-event draft interaction
 - Join-by-code interaction placeholder
@@ -68,7 +71,7 @@ Requirements: Node.js 20.9+, PostgreSQL 15+.
    npm run dev
    ```
 
-Open http://localhost:3000.
+Open http://localhost:3000 for the public landing page. Choose **Create account** to register, or **Sign in** if you already have an account.
 
 ## Environment variables
 
@@ -80,7 +83,10 @@ Open http://localhost:3000.
 
 ## API
 
-- `POST /api/auth/register` — create account and profile
+- `POST /api/auth/register` — create account, universal profile and signed-in session
+- `/register` — public account creation form
+- `/login` — sign-in form
+- `/dashboard` — authenticated participant dashboard
 - `POST /api/auth/login` — authenticate
 - `POST /api/auth/logout` — revoke current session
 - `GET /api/auth/me` — current session user
