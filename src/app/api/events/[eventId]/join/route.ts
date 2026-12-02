@@ -12,7 +12,8 @@ export async function POST(request: Request, context: { params: Promise<{ eventI
     const event = await prisma.event.findUnique({ where: { id: eventId } });
     if (!event || event.status !== "PUBLISHED" || event.joiningStatus !== "OPEN") return NextResponse.json({ error: "This event is not open for joining." }, { status: 404 });
     if (event.joiningPermission === "CODE" && event.accessCodeHash !== createHash("sha256").update(input.accessCode.trim().toUpperCase()).digest("hex")) return NextResponse.json({ error: "Invalid event code." }, { status: 403 });
-    if (event.capacity) {
+    const existing = await prisma.eventParticipation.findUnique({ where: { eventId_userId: { eventId, userId: user.id } } });
+    if (event.capacity && existing?.status !== "ACTIVE") {
       const count = await prisma.eventParticipation.count({ where: { eventId, status: "ACTIVE" } });
       if (count >= event.capacity) return NextResponse.json({ error: "This event has reached capacity." }, { status: 409 });
     }
