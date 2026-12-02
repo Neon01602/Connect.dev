@@ -285,3 +285,19 @@ textarea.input{min-height:90px;resize:vertical}
   .page{padding-left:11px;padding-right:11px}
   .toolbar-actions .btn{padding:10px 8px;font-size:10px}
 }
+
+/* FRS v2.1 settings and QR tools */
+.settings-layout{display:grid;gap:16px;max-width:900px}
+.settings-row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:17px 0;border-bottom:1px solid var(--line)}
+.settings-row:last-child{border-bottom:0}
+.settings-row strong{font-size:12px}
+.settings-row p{font-size:11px;color:var(--muted);margin:5px 0 0}
+.settings-danger{display:flex;align-items:center;justify-content:space-between;gap:16px;border-color:#f2dddd}
+.settings-danger .btn:disabled{opacity:.65;cursor:wait}
+.qr-generator{display:grid;justify-items:center;gap:12px;padding:18px 0}
+.qr-generator img{display:block;width:min(240px,70vw);height:auto;aspect-ratio:1;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px}
+.qr-generator strong{font-size:13px;letter-spacing:1.5px}
+.qr-scanner{display:grid;justify-items:center;gap:12px;margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fafaff}
+.qr-scanner video{display:block;width:min(100%,360px);max-height:320px;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:#17172b}
+.qr-scanner p{font-size:11px;color:var(--muted);text-align:center;margin:0}
+@media(max-width:720px){.settings-danger,.settings-row{align-items:flex-start;flex-direction:column}.settings-danger .btn{width:100%}.qr-generator .toolbar-actions{width:100%;flex-direction:column}.qr-generator .toolbar-actions>*{width:100%}}
