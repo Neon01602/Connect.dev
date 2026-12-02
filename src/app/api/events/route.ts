@@ -66,13 +66,20 @@ export async function POST(request: Request) {
     const eventCode = `CON-${randomBytes(3).toString("hex").toUpperCase()}`;
     const base = slugify(input.name) || "event";
     const slug = `${base}-${randomBytes(4).toString("hex")}`;
-    const event = await prisma.event.create({
-      data: {
-        ...input, startsAt: new Date(input.startsAt), endsAt: new Date(input.endsAt),
-        venue: input.venue?.trim() || null, slug, createdById: user.id, status: "DRAFT",
-        accessCodeHash: hashAccessCode(eventCode), qrPayload: eventCode,
-      },
-      include: { _count: { select: { participations: true } } },
+    const eventId = await prisma.$transaction(async tx => {
+      const created = await tx.event.create({
+        data: {
+          ...input, startsAt: new Date(input.startsAt), endsAt: new Date(input.endsAt),
+          venue: input.venue?.trim() || null, slug, createdById: user.id, status: "DRAFT",
+          accessCodeHash: hashAccessCode(eventCode), qrPayload: eventCode,
+        },
+        select: { id: true },
+      });
+      await tx.eventParticipation.create({ data: { eventId: created.id, userId: user.id } });
+      return created.id;
+    });
+    const event = await prisma.event.findUniqueOrThrow({
+      where: { id: eventId }, include: { _count: { select: { participations: true } } },
     });
     const safeEvent = Object.fromEntries(Object.entries(event).filter(([key]) => key !== "accessCodeHash" && key !== "qrPayload"));
     return NextResponse.json({ event: { ...safeEvent, accessCode: eventCode } }, { status: 201 });
