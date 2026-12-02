@@ -1,90 +1,79 @@
-# Connect.dev — FRS v2.1 Page Implementation Audit
-**Audited branch:** `fix/prisma-enum-schema`  
-**Audit date:** 2026-12-02  
-**Source baseline:** `docs/CONNECT_DEV_FRS_V2_1.md` (consolidated from Connect.dev FRS v2.0 PDF)
+# Connect.dev — FRS v2.1 Implementation Audit
+**Updated:** 2026-12-02  
+**Branch:** `fix/prisma-enum-schema`
 
-> Statuses describe repository code inspected during this audit, not design intentions. “Shell/placeholder” is not counted as an implemented page. No post-change build, browser test, or device test has been run.
+This audit reflects code added in the current milestone. It is not a claim that the application has passed local builds, database migrations, browser testing, or production acceptance tests.
 
-## Executive result
+## Implemented in this milestone
 
-The branch currently has a public landing page, login, registration, and one authenticated dashboard component with section switching. Most FRS modules are still placeholders or are absent as dedicated routes. The current dashboard itself says event persistence, join validation, QR joining, profile editing and networking integrations are not connected. Therefore the repository is **not yet FRS v2.1 complete**.
+### Event creation and publishing
+- Dedicated eight-step event builder at `/dashboard/events/new`.
+- Basic event information, date/time, format, branding/theme, venue, capacity, objectives, agenda sessions, visibility and joining settings.
+- Questionnaire builder with single choice, multiple choice, dropdown, short text, long text, required and optional Other.
+- Event-enabled networking intentions and configurable matching weights.
+- Draft persistence through `PATCH /api/events/[eventId]`; creators can resume drafts at `/dashboard/events/[eventId]/edit`.
+- Publishing validates that at least one networking intention is enabled and creates/updates the event matching configuration.
+- Drafts receive unique event codes; QR display remains automatic on published event cards.
+- Creator participation is persisted when a draft is created and re-ensured on publish.
+- Creator-only event management at `/dashboard/events/[eventId]/manage`, with participation completion statistics, attendee list, joining controls and event lifecycle actions.
+- Event cards route owners to management and participants to the event welcome journey.
 
-## Page-by-page status
+### Participant journey
+- Event welcome page with event summary and agenda.
+- Event questionnaire page with persisted answers scoped to the event participation.
+- Networking intentions page with participation-scoped selections.
+- Recommendations page with ranked scores and explainable reasons.
+- Recommendation scoring considers configured weights for skills, interests, networking intentions and questionnaire response overlap.
+- Recommendation records and matching runs are persisted.
+- Event participant profiles are privacy-filtered and only visible to active participants sharing an event.
 
-| FRS screen | Required location / route | Current repository status | Gap / next implementation |
-|---|---|---|---|
-| Landing | `/` | Implemented | Verify no unsubstantiated usage claims; add legal/contact destinations |
-| Sign in | `/login` | Implemented | Confirm lockout, email verification redirect and session tests |
-| Sign up | `/register` | Implemented | Confirm verification mail and all exact validation rules |
-| Forgot password | `/forgot-password` | Missing | Build request/reset email workflow |
-| Reset password | `/reset-password` | Missing | Build expiring, single-use token flow |
-| Email verification | `/verify-email` | Missing | Build resend timer and status polling |
-| 403 / 404 | `/403`, `/404` | Missing / framework fallback only | Add branded screens and ownership-denied states |
-| Home | `/dashboard` | Shell + empty state | Connect real joined events, counts, Live Now and recent events |
-| Events central | `/dashboard/events` | Dashboard section placeholder | Dedicated route/data; Joined and My Created tabs |
-| Join Event / QR scanner | Join modal in dashboard | QR camera utility and manual code input added; code submission still shows an explicit not-connected message | Connect scan result to a server-side join validation API; add duplicate join handling and HTTPS/device testing |
-| Event Welcome | `/dashboard/events/[eventId]/welcome` | Missing | Event details/agenda and explicit join action |
-| Event Questionnaire | `/dashboard/events/[eventId]/questionnaire` | Missing | Dynamic builder rendering, conditional Other and persistence |
-| Networking Intentions | `/dashboard/events/[eventId]/intentions` | Missing | Configurable choices and participation-scoped save |
-| Recommended People | `/dashboard/events/[eventId]/recommendations` | Empty placeholder | Matching run, ranking, reasons, filters, pagination |
-| View Profile | `/dashboard/people/[userId]` | Missing | Privacy-filtered participant profile |
-| Mutual Matches | `/dashboard/matches` | Empty placeholder | Reciprocal match query and event context |
-| Send Request sheet | Profile/recommendation | Missing | Request creation and duplicate/self/connected safeguards |
-| Connection Requests | `/dashboard/requests` | Empty placeholder | Received/Sent tabs, accept/decline/dismiss/withdraw |
-| Immediate Request Card | Global overlay | Missing | Online delivery and offline inbox fallback |
-| Connections | `/dashboard/connections` | Empty placeholder | Accepted-only list, search and remove |
-| My Profile | `/dashboard/profile` | Read-only placeholder | Profile CRUD, uploads, links, visibility and network overview |
-| Notifications | `/dashboard/notifications` | Bell toast only | Persistent notifications, filters and read state |
-| Settings | Settings dashboard section | Logout action now calls existing `POST /api/auth/logout`; account/privacy sections remain informational | Implement editable account, privacy, verification, social links and delete-account workflows |
-| Delete Account | Settings dialog | Missing | Confirmation, live-event policy, deletion/anonymisation |
-| Create Event wizard | Events → Create | Basic local-only modal | Full multi-step wizard and server persistence |
-| Basic Info & Branding | Wizard steps 1–2 | Missing | Fields, uploads, theme and draft save |
-| Details & Agenda | Wizard steps 3–4 | Missing | Dates, format, capacity, sessions and validation |
-| Joining Settings | Wizard step 5 | Missing | Visibility, permission, availability and approval flow |
-| Questionnaire Builder | Wizard step 6 | Missing | 20-question builder, types, options, Other and preview |
-| Matching Configuration | Wizard step 7 | Missing | Categories, question selection, weights and preview |
-| Event Preview / Draft / Publish | Wizard steps 8–9 | Missing | Validation, confirmation, publish lifecycle |
-| Published QR / Event Code | Post-publish | QR PNG generator utility added for a manually supplied event code; no publish-issued code yet | Generate/store unique code during publish; expose QR from published event, download, poster PDF, share and full-screen display |
-| My Created Events | Events tab | Empty placeholder | Persisted created-event list and status actions |
-| Manage Event | `/dashboard/events/[eventId]/manage` | Missing | Owner-only statistics, responses, attendee feed, close/export/update |
+### Network and account
+- Discover/mutual matching now incorporates event intentions and questionnaire responses alongside universal profile skills/interests.
+- Connection request accept/decline/withdraw and dismiss-without-decline behaviour.
+- Persistent connection removal.
+- Floating incoming-request card and persistent notification inbox with read state.
+- Profile discoverability control.
+- Account deletion/deactivation requires password confirmation, revokes sessions, anonymises profile details and protects upcoming/live hosted events.
+- Branded 403 and 404 pages.
 
-## Explicit QR and logout checks
+## Remaining gaps
 
-### QR generation
-- FRS requirement: after publish, generate a unique event code and QR payload; expose Download PNG, Print Poster PDF, Copy/Share Code and Display QR.
-- Also expose Show QR from My Created Events and Manage Event.
-- Current branch: a QR PNG generator utility now renders a Connect.dev dashboard join URL from a manually entered event code and supports PNG download/copy-code. It is not yet connected to event publishing or persisted event codes; poster PDF, share and full-screen display are not implemented.
-- Verdict: **Partially implemented (standalone utility only)**.
+### Event platform
+- Approval-based joining is not implemented. Publishing explicitly rejects events configured for approval; choose unique event code.
+- Event image/logo/banner uploads are not implemented; the builder currently accepts image URLs.
+- Poster PDF export, full-screen QR, native share sheet and public event landing/preview remain outstanding.
+- Event management needs CSV export, edit-after-publish policy, participant removal and richer analytics.
+- Capacity enforcement requires concurrent-request/load testing.
 
-### QR scanning
-- FRS requirement: Scan QR tab, browser camera viewfinder, explicit permission, HTTPS, rear-camera preference on phones, Connect.dev payload validation, invalid QR rejection, manual code fallback.
-- Current branch: a camera scanner utility using ZXing now requests camera access and attempts rear-camera scanning and extracts Connect.dev event codes; unsupported browsers and camera failures show manual-entry fallback. QR URLs open the dashboard Join modal. The final server validation/join endpoint is not connected, and BarcodeDetector availability varies by browser.
-- Verdict: **Partially implemented (camera decode/UI only; no server join)**.
+### Matching and networking
+- Matching is a transparent baseline, not a trained/validated recommendation model.
+- Complementary-skill semantics, filters, 20-item pagination and full recommendation tuning UI need refinement.
+- Immediate request card is a dashboard inbox overlay; true online presence / push delivery is not implemented.
+- Connection search and profile-based connection removal confirmation need further UI polish.
+- Mutual-match symmetry and scoring thresholds require product acceptance tests.
 
-### Logout in Settings
-- Current branch: Settings now includes a Log out action that POSTs to `/api/auth/logout`, then redirects to `/login`. The endpoint calls `destroySession()`.
-- Other Settings controls remain incomplete.
-- Verdict: **Logout UI and endpoint wired; end-to-end browser verification pending**.
+### Account and security
+- Email verification, resend workflow, forgot-password and reset-password token delivery are not complete. A transactional email provider and verified sending domain/credentials must be configured before implementing delivery; do not expose reset tokens in production responses.
+- Login lockout/rate limiting, CSRF/rate-limit hardening and audit logging need implementation and security testing.
+- Profile picture upload and granular profile-field visibility are not implemented.
+- Account deletion is soft deactivation/anonymisation; legal retention and event ownership-transfer policy need product review.
 
-## Navigation and product-model checks
+### Quality and release
+- No local typecheck, lint, production build, migration, integration test or browser/device test was executed as part of this repository update.
+- Verify Prisma schema against the target Neon database before applying `db push`.
+- Seed reference data before publishing events: `npm run db:seed`.
+- Add automated API tests for event ownership, creator participation, questionnaire validation, intention persistence, matching privacy, request lifecycle, deletion and capacity limits.
+- Test mobile layouts and QR scanning on HTTPS using physical devices.
 
-- The one-account architecture is reflected in registration and the personal-account dashboard; no organizer-specific account is required.
-- Create Event is placed on the Events section (correct); it is not on Home.
-- The current dashboard is a single client component, not the full FRS page/route inventory.
-- Mobile navigation exists, but full-page responsive and camera testing is not complete.
-- Guided tour covers Home, Events, Discover, Requests, Matches, Connections, Profile and Settings; it does not yet guide users through QR join, questionnaire, intentions, event creation or QR publishing.
+## Suggested acceptance sequence
 
-## Required implementation order
+1. Create a new event through all eight wizard steps, save as draft, reload and resume.
+2. Publish the event; verify creator participation, unique code and automatic QR.
+3. Join with a second account; complete questionnaire and intentions.
+4. Complete the same onboarding with a third account and create overlapping profile/event data.
+5. Generate recommendations on both accounts; compare ranking, reasons and scores.
+6. Send a request, dismiss it without declining, then accept it and verify the connection on both accounts.
+7. Remove a connection and verify it no longer appears as active.
+8. Test owner-only management, private event access, account deletion restrictions and mobile layouts.
 
-1. Make Settings functional: account/privacy controls, verification status, Logout using the existing POST endpoint, delete-account entry.
-2. Implement event persistence and the Events central page; finish create wizard, draft/publish and ownership checks.
-3. Implement unique event-code issuance and QR generation/download/share/display.
-4. Implement Join Event QR scanner and manual code validation against the same backend flow.
-5. Implement Welcome → Questionnaire → Intentions → Recommendations.
-6. Implement profiles, mutual matches, requests, immediate request card, connections and notifications.
-7. Implement password recovery, email verification, 403/404 and account deletion.
-8. Add API/integration tests, accessibility checks, responsive tests and camera tests over HTTPS.
-
-## Release gate
-
-Do not describe Connect.dev as production-ready or FRS-complete until every row above is implemented and verified. The current open PR remains a partial foundation.
+**Release status: partial milestone implementation. Not production-ready or FRS-complete until the remaining gaps and release checks are closed.**
