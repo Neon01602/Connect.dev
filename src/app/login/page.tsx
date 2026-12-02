@@ -47,7 +47,7 @@ export default function LoginPage() {
           <div className="field"><label htmlFor="email">Email address</label><input id="email" className="input" type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></div>
           <div className="field"><label htmlFor="password">Password</label><div className="auth-password-wrap"><input id="password" className="input" type={showPassword?"text":"password"} autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)} placeholder="Your password"/><button type="button" className="auth-eye" aria-label={showPassword?"Hide password":"Show password"} onClick={()=>setShowPassword(!showPassword)}>{showPassword?<EyeOff size={17}/>:<Eye size={17}/>}</button></div></div>
           {error&&<p className="auth-error" role="alert">{error}</p>}
-          <button className="landing-button landing-button-primary auth-submit" type="submit" disabled={busy}>{busy?"Signing in...":"Sign in"} <ArrowRight size={16}/></button>
+          <button className="landing-button landing-button-primary auth-submit" type="submit" disabled={busy}>{busy?<><span className="loading-spinner" aria-hidden="true"/>Signing in…</>:"Sign in"} <ArrowRight size={16}/></button>
         </form>
         <p className="auth-switch">New to Connect.dev? <Link href="/register">Create an account</Link></p>
         <Link href="/" className="auth-back">← Back to Connect.dev</Link>
