@@ -340,7 +340,7 @@ function EventCard({event,onOpen,onPublish,onGenerateQr}:{event:EventItem;onOpen
     <div className="event-footer"><span className="event-participant-count"><Users size={12}/> {event.people} participants</span><button className="btn btn-light" onClick={onOpen}>Open <ArrowRight size={12}/></button></div>
     {event.isOwner && event.accessCode && <div className="toolbar-actions">
       <span className="section-note">Event code: <strong>{event.accessCode}</strong></span>
-      <button className="btn btn-outline" type="button" onClick={onGenerateQr}>QR code</button>
+      {event.status !== "DRAFT" && <button className="btn btn-outline" type="button" onClick={onGenerateQr}>QR code</button>}
       {event.status === "DRAFT" && <button className="btn btn-primary" type="button" onClick={onPublish}>Publish event</button>}
     </div>}
   </article>;
