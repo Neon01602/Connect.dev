@@ -1936,8 +1936,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 .auth-back{color:#929d85}
 .auth-back:hover{color:#c8ff00}
 /* Sidebar uses only the standalone symbol; dashboard header remains wordmark-free */
-.dashboard-sidebar-logo-link{width:58px;height:58px;margin:0 0 30px 8px;display:grid;place-items:center;overflow:visible}
-.dashboard-sidebar-logo{width:56px;height:56px;object-fit:contain;object-position:center}
+.dashboard-sidebar-logo-link{width:100%;height:70px;margin:0 0 24px;padding:0 12px;display:flex;align-items:center;justify-content:flex-start;overflow:visible}
+.dashboard-sidebar-logo{display:block;width:190px;max-width:100%;height:auto;max-height:58px;object-fit:contain;object-position:left center}
 .welcome-card{background:radial-gradient(ellipse at 85% 20%,#c8ff0018,transparent 38%),linear-gradient(115deg,#172111,#0e130c);border:1px solid #35432a;color:#f3f0df}
 .welcome-kicker{color:#c8ff00}.welcome-copy h2{color:#f3f0df}.welcome-copy p{color:#aab39a}
 .btn-white{background:#c8ff00;color:#10130a}.welcome-center{background:#202a16;border-color:#53652f;color:#c8ff00}
