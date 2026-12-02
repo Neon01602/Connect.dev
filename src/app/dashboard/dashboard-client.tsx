@@ -5,6 +5,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import type { Route } from "next";
 import { EventQrGenerator, EventQrScanner } from "@/components/event-qr-tools";
 import ProfileLinkScanner from "@/components/profile-link-scanner";
+import ProfileLinkButtons from "@/components/profile-link-buttons";
+import LoadingState from "@/components/loading-state";
 import {
   ArrowRight, Bell, CalendarDays, ChevronLeft, ChevronRight, Compass,
   ContactRound, Handshake, HelpCircle, LayoutDashboard, MapPin, Menu, Plus,
@@ -483,12 +485,12 @@ export default function DashboardClient({ userName, userId }: { userName: string
                 <div className="avatar profile-avatar" role={profile.avatarUrl ? "img" : undefined} aria-label={profile.avatarUrl ? profile.displayName + " profile picture" : undefined} style={profile.avatarUrl ? { backgroundImage: "url(" + JSON.stringify(profile.avatarUrl) + ")", backgroundSize: "cover", backgroundPosition: "center" } : undefined}>{!profile.avatarUrl && (profile.displayName || userName).split(/\s+/).map(part => part[0]).slice(0,2).join("").toUpperCase()}</div>
                 <div><div className="section-title">{profile.displayName || userName}</div><div className="section-note">{profile.designation || "Add a professional designation"}{profile.organisation ? " · " + profile.organisation : ""}</div><div className="section-note">{profile.location || "Location not added"}</div></div>
               </div>
-              {profileLoading ? <p className="section-note">Loading your profile…</p> : <>
+              {profileLoading ? <LoadingState variant="inline" label="Loading your profile"/> : <>
                 <div className="profile-section"><div className="section-title">About</div><p>{profile.about || "No About information added yet."}</p></div>
                 <div className="profile-section"><div className="section-title">Recent Works</div>{profile.recentWorks.length ? <ul>{profile.recentWorks.map((item,index)=><li key={index}>{item}</li>)}</ul> : <p className="section-note">No recent works added yet.</p>}</div>
                 <div className="profile-section"><div className="section-title">Achievements</div>{profile.achievements.length ? <ul>{profile.achievements.map((item,index)=><li key={index}>{item}</li>)}</ul> : <p className="section-note">No achievements added yet.</p>}</div>
                 <div className="profile-section"><div className="section-title">Interests & Skills</div><div className="toolbar-actions">{[...profile.interests,...profile.skills].map((item,index)=><span className="pill" key={item + index}>{item}</span>)}</div>{!profile.interests.length && !profile.skills.length && <p className="section-note">No interests or skills added yet.</p>}</div>
-                <div className="profile-section"><div className="section-title">Social & Code Links</div>{profile.links.length ? profile.links.map((link,index)=><p key={index}><strong>{link.platform}: </strong><a href={link.url} target="_blank" rel="noreferrer">{link.url}</a></p>) : <p className="section-note">No social or code links added yet.</p>}</div>
+                <div className="profile-section"><div className="section-title">Social & Code Links</div><ProfileLinkButtons links={profile.links}/></div>
               </>}
             </section>
             <section className="card"><div className="section-title">Network Overview</div><div className="settings-row"><div><strong>Connections</strong><p>Your accepted connections</p></div><span className="pill">{profile.networkOverview.connections}</span></div><div className="settings-row"><div><strong>Events attended</strong><p>Events you have joined</p></div><span className="pill">{profile.networkOverview.eventsAttended}</span></div><div className="profile-empty-note">This is your universal profile. Event questionnaire answers and networking intentions remain separate for each event.</div></section>
