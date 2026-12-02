@@ -47,6 +47,7 @@ export function EventQrGenerator({ eventCode }: { eventCode: string }) {
 export function EventQrScanner({ onDetected, onClose }: { onDetected: (code: string) => void; onClose: () => void }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const onDetectedRef = useRef(onDetected);
+  const stopCameraRef = useRef<() => void>(() => {});
   onDetectedRef.current = onDetected;
   const [message, setMessage] = useState("Starting camera…");
   const [unsupported, setUnsupported] = useState(false);
@@ -54,6 +55,14 @@ export function EventQrScanner({ onDetected, onClose }: { onDetected: (code: str
   useEffect(() => {
     let controls: { stop: () => void } | undefined;
     let stopped = false;
+    const stopCamera = () => {
+      stopped = true;
+      controls?.stop();
+      const stream = videoRef.current?.srcObject as MediaStream | null;
+      stream?.getTracks().forEach(track => track.stop());
+      if (videoRef.current) videoRef.current.srcObject = null;
+    };
+    stopCameraRef.current = stopCamera;
     const startScanner = async () => {
       if (!navigator.mediaDevices?.getUserMedia) {
         setUnsupported(true);
@@ -68,15 +77,14 @@ export function EventQrScanner({ onDetected, onClose }: { onDetected: (code: str
           if (stopped || !result) return;
           const code = extractEventCode(result.getText());
           if (code) {
-            stopped = true;
-            controls?.stop();
+            stopCamera();
             onDetectedRef.current(code);
           } else {
             setMessage("This QR code is not a Connect.dev event code. Keep scanning or enter the code manually.");
           }
         });
         if (!stopped) setMessage("Point your camera at a Connect.dev event QR code.");
-        else controls.stop();
+        else stopCamera();
       } catch {
         setUnsupported(true);
         setMessage("Camera access is needed to scan. Allow camera permission or enter the event code.");
@@ -84,14 +92,14 @@ export function EventQrScanner({ onDetected, onClose }: { onDetected: (code: str
     };
     void startScanner();
     return () => {
-      stopped = true;
-      controls?.stop();
+      stopCamera();
+      stopCameraRef.current = () => {};
     };
   }, []);
 
   return <div className="qr-scanner">
     {!unsupported && <video ref={videoRef} muted playsInline aria-label="QR code camera viewfinder"/>}
     <p role="status">{message}</p>
-    <button type="button" className="btn btn-outline" onClick={onClose}>Close scanner</button>
+    <button type="button" className="btn btn-outline" onClick={() => { stopCameraRef.current(); onClose(); }}>Close scanner</button>
   </div>;
 }
