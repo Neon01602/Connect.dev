@@ -18,7 +18,7 @@ const profileSchema = z.object({
   emailVisible: z.boolean().optional(),
   links: z.array(z.object({
     platform: z.string().trim().min(1).max(40),
-    url: z.url(),
+    url: z.url().refine(value => { try { return ["https:", "http:"].includes(new URL(value).protocol); } catch { return false; } }, "Link must use HTTP or HTTPS."),
   })).max(10).default([]),
 });
 
