@@ -24,14 +24,14 @@ export default function LandingPage() {
           <div className="landing-visual" aria-label="Illustration of an event and networking recommendations">
             <div className="landing-visual-glow"/>
             <div className="landing-event-card">
-              <div className="landing-event-top"><span className="landing-event-label">YOUR NEXT CONNECTION STARTS HERE</span><span className="landing-event-status">OPEN</span></div>
+              <div className="landing-event-top"><span className="landing-event-label">ILLUSTRATIVE EVENT PREVIEW</span><span className="landing-event-status">EXAMPLE</span></div>
               <div className="landing-event-icon"><CalendarDays size={23}/></div>
-              <div className="landing-event-title">Future of Ideas</div>
+              <div className="landing-event-title">Example event</div>
               <div className="landing-event-meta">Community event · Online & in person</div>
               <div className="landing-event-divider"/>
-              <div className="landing-attendees"><div className="landing-avatar-stack"><span>AM</span><span>SK</span><span>RK</span><span>+8</span></div><span>People with shared interests</span></div>
+              <div className="landing-attendees"><div className="landing-avatar-stack"><span>01</span><span>02</span><span>03</span></div><span>Illustrative participants</span></div>
             </div>
-            <div className="landing-match-card"><div className="landing-match-head"><span className="landing-match-icon"><Sparkles size={14}/></span><span>RECOMMENDED CONNECTION</span><span className="landing-match-score">94% match</span></div><div className="landing-match-person"><div className="landing-match-avatar">AM</div><div><strong>Alex Morgan</strong><small>Product builder · AI enthusiast</small></div></div><p>Shared interests. Complementary goals. A reason to connect.</p></div>
+            <div className="landing-match-card"><div className="landing-match-head"><span className="landing-match-icon"><Sparkles size={14}/></span><span>EXAMPLE RECOMMENDATION</span><span className="landing-match-score">Illustrative</span></div><div className="landing-match-person"><div className="landing-match-avatar">P</div><div><strong>Example participant</strong><small>Product builder · AI enthusiast</small></div></div><p>Shared interests. Complementary goals. A reason to connect.</p></div>
             <div className="landing-float-chip"><Handshake size={15}/> Connections that last beyond the event</div>
           </div>
         </div>
