@@ -100,3 +100,12 @@ Open http://localhost:3000 for the public landing page. Choose **Create account*
 ## Before production
 
 Add email verification and password reset, CSRF/origin protections, rate limiting, structured audit logs, request/response tests, transactional capacity enforcement, composite constraints ensuring answers and recommendations belong to the same event, QR access-token hashing, object storage for media, and operational monitoring. Configure secure secrets and database backups. Review the schema and API authorization rules before handling real user data.
+
+
+## Functional requirements baseline
+
+- Consolidated FRS v2.1: [`docs/CONNECT_DEV_FRS_V2_1.md`](docs/CONNECT_DEV_FRS_V2_1.md)
+- Page-by-page implementation audit and remaining gaps: [`docs/FRS_PAGE_IMPLEMENTATION_AUDIT.md`](docs/FRS_PAGE_IMPLEMENTATION_AUDIT.md)
+- Settings now includes a Logout action wired to the existing session endpoint.
+- QR utilities include browser camera scanning (where `BarcodeDetector` is supported), manual-code fallback, QR generation from an event code, and PNG download. Event publishing/code issuance and server-side join validation remain unfinished; see the audit.
+- Install the updated dependencies with `npm install` before running the app.
