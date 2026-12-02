@@ -600,7 +600,8 @@ function EventCard({event,onOpen,onPublish}:{event:EventItem;onOpen:()=>void;onP
 }
 
 function PersonAvatar({person}:{person:NetworkPerson | NetworkMutual}) {
-  return <span className="person-avatar" style={person.avatarUrl ? { backgroundImage: "url(" + person.avatarUrl + ")" } : undefined}>{!person.avatarUrl && person.displayName.split(/\\s+/).map(part => part[0]).slice(0,2).join("").toUpperCase()}</span>;
+  const initials = person.displayName.trim().split(/\s+/).filter(Boolean).slice(0,2).map(part => part[0]).join("").toUpperCase();
+  return <span className="person-avatar" role={person.avatarUrl ? "img" : undefined} aria-label={person.avatarUrl ? person.displayName + " profile picture" : undefined} style={person.avatarUrl ? { backgroundImage: "url(" + JSON.stringify(person.avatarUrl) + ")", backgroundSize: "cover", backgroundPosition: "center", backgroundRepeat: "no-repeat" } : undefined}>{!person.avatarUrl && (initials || "?")}</span>;
 }
 function PersonRow({person,detail}:{person:NetworkPerson;detail:string}) {
   return <div className="person-row"><PersonAvatar person={person}/><span className="person-row-copy"><strong>{person.displayName}</strong><small>{detail}</small></span></div>;
