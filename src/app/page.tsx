@@ -81,7 +81,7 @@ export default function LandingPage() {
       </section>
 
       <section className="landing-connection-section">
-        <div className="landing-connection-copy"><div className="landing-eyebrow">NOT JUST A MOMENT</div><h2>The event ends.<br/><span>Your network doesn't.</span></h2><p>Your profile stays with you. Accepted connections stay in your network, ready for the next idea, collaboration or opportunity.</p><div className="landing-benefit-list"><span><CheckCircle2 size={16}/> One profile across events</span><span><CheckCircle2 size={16}/> Mutual interest before a request</span><span><CheckCircle2 size={16}/> Connections that continue afterwards</span></div></div>
+        <div className="landing-connection-copy"><div className="landing-eyebrow">NOT JUST A MOMENT</div><h2>The event ends.<br/><span>Your network doesn&apos;t.</span></h2><p>Your profile stays with you. Accepted connections stay in your network, ready for the next idea, collaboration or opportunity.</p><div className="landing-benefit-list"><span><CheckCircle2 size={16}/> One profile across events</span><span><CheckCircle2 size={16}/> Mutual interest before a request</span><span><CheckCircle2 size={16}/> Connections that continue afterwards</span></div></div>
         <div className="landing-network-visual"><div className="landing-network-glow"/><div className="landing-network-core"><img src="https://raw.githubusercontent.com/Neon01602/Connect.dev/main/connect-dev-logo-transparent.png" alt="Connect.dev"/></div><div className="landing-network-node node-a"><img src={people[0].image} alt="Community member"/><span>Design</span></div><div className="landing-network-node node-b"><img src={people[1].image} alt="Community member"/><span>Technology</span></div><div className="landing-network-node node-c"><img src={people[2].image} alt="Community member"/><span>Startups</span></div><div className="landing-network-node node-d"><img src={people[3].image} alt="Community member"/><span>Research</span></div><div className="landing-network-ring"/></div>
       </section>
 
@@ -92,8 +92,11 @@ export default function LandingPage() {
 
       <footer className="landing-footer">
         <div className="landing-footer-main"><Link href="/" className="landing-brand"><img className="connect-logo landing-connect-logo" src="https://raw.githubusercontent.com/Neon01602/Connect.dev/main/connect-dev-logo-transparent.png" alt="Connect.dev"/></Link><p>Meet better. Connect beyond.<br/>A more meaningful way to network at every event.</p></div>
-        <div className="landing-footer-links"><div><strong>Explore</strong><a href="#how-it-works">How it works</a><a href="#experience">The experience</a></div><div><strong>Account</strong><Link href="/login">Sign in</Link><Link href="/register">Create account</Link></div></div>
-        <div className="landing-footer-bottom"><span>© {new Date().getFullYear()} Connect.dev. All rights reserved.</span><span>Built for meaningful connections.</span></div>
+        <div className="landing-footer-links">
+          <div><strong>Explore</strong><a href="#how-it-works">How it works</a><a href="#experience">The experience</a><Link href="/">Home</Link></div>
+          <div><strong>Your account</strong><Link href="/login">Sign in</Link><Link href="/register">Create account</Link></div>
+        </div>
+        <div className="landing-footer-bottom"><span>© {new Date().getFullYear()} Connect.dev. All rights reserved.</span><span>One profile. Relevant people. Connections that last.</span></div>
       </footer>
     </main>
   );
