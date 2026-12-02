@@ -38,10 +38,10 @@ export async function GET(request: Request) {
       take: 100,
     });
     return NextResponse.json({
-      events: events.map(event => ({
-        ...event,
-        accessCode: event.createdById === user.id ? event.qrPayload : null,
-      })),
+      events: events.map(event => {
+        const { accessCodeHash: _hash, qrPayload, ...safeEvent } = event;
+        return { ...safeEvent, accessCode: event.createdById === user.id ? qrPayload : null };
+      }),
     });
   }
   const events = await prisma.event.findMany({
@@ -50,7 +50,9 @@ export async function GET(request: Request) {
     orderBy: { startsAt: "asc" },
     take: 50,
   });
-  return NextResponse.json({ events });
+  return NextResponse.json({
+    events: events.map(({ accessCodeHash: _hash, qrPayload: _payload, ...event }) => event),
+  });
 }
 
 export async function POST(request: Request) {
@@ -69,7 +71,8 @@ export async function POST(request: Request) {
       },
       include: { _count: { select: { participations: true } } },
     });
-    return NextResponse.json({ event: { ...event, accessCode: eventCode } }, { status: 201 });
+    const { accessCodeHash: _hash, qrPayload: _payload, ...safeEvent } = event;
+    return NextResponse.json({ event: { ...safeEvent, accessCode: eventCode } }, { status: 201 });
   } catch (error) {
     if (error instanceof z.ZodError) return NextResponse.json({ error: error.issues[0]?.message || "Invalid event." }, { status: 400 });
     return NextResponse.json({ error: "Unable to create event." }, { status: 500 });
