@@ -373,7 +373,7 @@ export default function DashboardClient({ userName, userId }: { userName: string
           {active === "My profile" && <div className="profile-layout">
             <section className="card">
               <div className="profile-header">
-                <div className="avatar profile-avatar" role={profile.avatarUrl ? "img" : undefined} aria-label={profile.avatarUrl ? profile.displayName + " profile picture" : undefined} style={profile.avatarUrl ? { backgroundImage: "url(\\\"" + profile.avatarUrl + "\\\")", backgroundSize: "cover", backgroundPosition: "center" } : undefined}>{!profile.avatarUrl && (profile.displayName || userName).split(/\s+/).map(part => part[0]).slice(0,2).join("").toUpperCase()}</div>
+                <div className="avatar profile-avatar" role={profile.avatarUrl ? "img" : undefined} aria-label={profile.avatarUrl ? profile.displayName + " profile picture" : undefined} style={profile.avatarUrl ? { backgroundImage: "url(" + JSON.stringify(profile.avatarUrl) + ")", backgroundSize: "cover", backgroundPosition: "center" } : undefined}>{!profile.avatarUrl && (profile.displayName || userName).split(/\s+/).map(part => part[0]).slice(0,2).join("").toUpperCase()}</div>
                 <div><div className="section-title">{profile.displayName || userName}</div><div className="section-note">{profile.designation || "Add a professional designation"}{profile.organisation ? " · " + profile.organisation : ""}</div><div className="section-note">{profile.location || "Location not added"}</div></div>
               </div>
               {profileLoading ? <p className="section-note">Loading your profile…</p> : <>
