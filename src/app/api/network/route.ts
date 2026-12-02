@@ -31,6 +31,12 @@ export async function GET() {
     },
   });
 
+  const ownProfile = await prisma.profile.findUnique({
+    where: { userId: user.id }, include: { skills: true, interests: true },
+  });
+  const ownSkills = ownProfile?.skills.map(item => item.name) ?? [];
+  const ownInterests = ownProfile?.interests.map(item => item.name) ?? [];
+
   const mutuals = new Map<string, {
     userId: string; displayName: string; headline: string; organisation: string;
     location: string; avatarUrl: string | null; skills: string[]; interests: string[];
@@ -38,11 +44,6 @@ export async function GET() {
   }>();
 
   for (const ownParticipation of participations) {
-    const ownProfile = await prisma.profile.findUnique({
-      where: { userId: user.id }, include: { skills: true, interests: true },
-    });
-    const ownSkills = ownProfile?.skills.map(item => item.name) ?? [];
-    const ownInterests = ownProfile?.interests.map(item => item.name) ?? [];
     for (const other of ownParticipation.event.participations) {
       if (other.userId === user.id) continue;
       const profile = other.user.profile;
