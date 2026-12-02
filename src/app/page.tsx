@@ -6,7 +6,7 @@ export default function LandingPage() {
   return (
     <main className="landing-shell">
       <header className="landing-nav">
-        <Link href="/" className="landing-brand"><span className="landing-brand-mark">c.</span><span>connect<span className="landing-brand-accent">.dev</span></span></Link>
+        <Link href="/" className="landing-brand"><img className="connect-logo landing-connect-logo" src="/connect-dev-logo.svg" alt="Connect.dev"/></Link>
         <nav className="landing-nav-links"><a href="#how-it-works">How it works</a></nav>
         <div className="landing-nav-actions"><Link className="landing-signin" href="/login">Sign in</Link><Link className="landing-button landing-button-primary landing-nav-cta" href="/register">Join Connect <ArrowRight size={14}/></Link></div>
       </header>
@@ -57,7 +57,7 @@ export default function LandingPage() {
         <Link href="/register" className="landing-button landing-button-white">Get started <ArrowRight size={15}/></Link>
       </section>
 
-      <footer className="landing-footer"><Link href="/" className="landing-brand"><span className="landing-brand-mark">c.</span><span>connect<span className="landing-brand-accent">.dev</span></span></Link><span>Meaningful connections, beyond events.</span><div><Link href="/login">Sign in</Link><Link href="/register">Join</Link></div></footer>
+      <footer className="landing-footer"><Link href="/" className="landing-brand"><img className="connect-logo landing-connect-logo" src="/connect-dev-logo.svg" alt="Connect.dev"/></Link><span>Meaningful connections, beyond events.</span><div><Link href="/login">Sign in</Link><Link href="/register">Join</Link></div></footer>
     </main>
   );
 }
