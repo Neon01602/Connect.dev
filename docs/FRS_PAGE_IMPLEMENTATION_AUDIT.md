@@ -58,7 +58,7 @@ The branch currently has a public landing page, login, registration, and one aut
 
 ### QR scanning
 - FRS requirement: Scan QR tab, browser camera viewfinder, explicit permission, HTTPS, rear-camera preference on phones, Connect.dev payload validation, invalid QR rejection, manual code fallback.
-- Current branch: a camera scanner utility using the browser BarcodeDetector API now attempts rear-camera scanning and extracts Connect.dev event codes; unsupported browsers and camera failures show manual-entry fallback. QR URLs open the dashboard Join modal. The final server validation/join endpoint is not connected, and BarcodeDetector availability varies by browser.
+- Current branch: a camera scanner utility using ZXing now requests camera access and attempts rear-camera scanning and extracts Connect.dev event codes; unsupported browsers and camera failures show manual-entry fallback. QR URLs open the dashboard Join modal. The final server validation/join endpoint is not connected, and BarcodeDetector availability varies by browser.
 - Verdict: **Partially implemented (camera decode/UI only; no server join)**.
 
 ### Logout in Settings
