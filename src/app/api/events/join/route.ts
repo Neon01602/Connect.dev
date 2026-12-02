@@ -19,11 +19,11 @@ export async function POST(request: Request) {
     if (event.joiningPermission !== "CODE") {
       return NextResponse.json({ error: "This event requires organiser approval. Approval requests are not available yet." }, { status: 409 });
     }
-    if (event.createdById === user.id) {
-      return NextResponse.json({ error: "You created this event and cannot join it as a participant." }, { status: 409 });
-    }
     const participation = await prisma.$transaction(async tx => {
-      if (event.capacity) {
+      const existing = await tx.eventParticipation.findUnique({
+        where: { eventId_userId: { eventId: event.id, userId: user.id } },
+      });
+      if (event.capacity && existing?.status !== "ACTIVE") {
         const count = await tx.eventParticipation.count({ where: { eventId: event.id, status: "ACTIVE" } });
         if (count >= event.capacity) throw new Error("EVENT_FULL");
       }
