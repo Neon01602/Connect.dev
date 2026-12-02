@@ -4,6 +4,7 @@ import { useEffect,useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Route } from "next";
+import LoadingState from "@/components/loading-state";
 
 type Question={id:string;prompt:string;type:"SINGLE_CHOICE"|"MULTIPLE_CHOICE"|"DROPDOWN"|"TEXT"|"LONG_TEXT";required:boolean;allowOther:boolean;placeholder:string|null;options:{id:string;label:string;isOther:boolean}[]};
 type Recommendation={userId:string;rank:number;score:number;reasons:string[];displayName:string;headline:string;organisation:string;location:string;avatarUrl:string|null};
@@ -52,7 +53,7 @@ export default function EventJourney({eventId,stage}:{eventId:string;stage:"welc
  const connect=async(userId:string)=>{const data=await submit("/api/connections/requests","POST",{receiverId:userId,eventId});if(data)setRequestSent(old=>[...old,userId])};
  const toggleOption=(qid:string,oid:string,multi:boolean)=>setAnswers(old=>{const current=old[qid]||{optionIds:[]};return {...old,[qid]:{...current,optionIds:!oid?[]:multi?(current.optionIds.includes(oid)?current.optionIds.filter(x=>x!==oid):[...current.optionIds,oid]):[oid]}}});
  const title=stage==="welcome"?"Welcome to the event":stage==="questionnaire"?"Get to know you":stage==="intentions"?"What are you looking for?":"People you may want to meet";
- if(loading)return <main className="journey-shell"><div className="card"><p>Loading event workspace…</p></div></main>;
+ if(loading)return <main className="journey-shell"><LoadingState label="Loading event workspace" variant="card"/></main>;
  return <main className="journey-shell"><div className="journey-top"><Link href="/dashboard">← Dashboard</Link><span>{event?.name||"Event workspace"}</span></div>
   <section className="card journey-card"><div className="journey-eyebrow">CONNECT.DEV · EVENT JOURNEY</div><h1>{title}</h1><p className="journey-description">{event?.name}</p>
    <div className="journey-steps">{["welcome","questionnaire","intentions","recommendations"].map((s,i)=><span className={["welcome","questionnaire","intentions","recommendations"].indexOf(stage)>=i?"done":""} key={s}>{i+1}. {["Welcome","Questionnaire","Intentions","People"][i]}</span>)}</div>
