@@ -7,7 +7,7 @@ export async function GET(_request:Request,context:{params:Promise<{eventId:stri
  const user=await getCurrentUser();if(!user)return NextResponse.json({error:"Sign in required."},{status:401});
  const {eventId}=await context.params;
  const event=await prisma.event.findUnique({where:{id:eventId},include:{
-  participations:{where:{status:"ACTIVE"},orderBy:{joinedAt:"desc"},include:{user:{include:{profile:{select:{displayName:true,headline:true,organisation:true,avatarUrl:true}}}},responses:{select:{submittedAt:true}},intentions:{include:{intention:true}}}},
+  participations:{where:{status:"ACTIVE"},orderBy:{joinedAt:"desc"},include:{user:{select:{id:true,profile:{select:{displayName:true,headline:true,organisation:true,avatarUrl:true}}}},responses:{select:{submittedAt:true}},intentions:{include:{intention:true}}}},
   _count:{select:{participations:true,requests:true}},
  }});
  if(!event)return NextResponse.json({error:"Event not found."},{status:404});
