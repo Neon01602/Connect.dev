@@ -61,8 +61,8 @@ const guideSteps = [
   { section: "Connection requests", title: "You stay in control of connections", body: "When someone sends you a connection request, it appears here. Accepting establishes a connection; declining or dismissing a notification are different actions.", action: "Show me requests" },
   { section: "Mutual matches", title: "A match is a signal, not a connection", body: "Mutual matches indicate that two participants may be relevant to each other. You still need to send and accept a connection request before becoming connected.", action: "Show me matches" },
   { section: "Connections", title: "Your accepted connections stay with you", body: "This is your ongoing network. Connections can remain available after the event where you first met has ended.", action: "Show me Connections" },
-  { section: "My profile", title: "Your profile is universal", body: "Your name and professional details belong to your account. Event questionnaire answers and networking intentions are kept separately for each event and do not overwrite your profile.", action: "Show me My profile" },
-  { section: "Settings", title: "Manage your account", body: "Settings is the place for account, privacy, notification and security preferences as those controls become available.", action: "Show me Settings" },
+  { section: "My profile", title: "Your profile is universal", body: "This page displays your professional identity, work, achievements, interests, skills and links. To change these details, open Settings and choose Edit profile. Event questionnaire answers stay separate.", action: "Show me My profile" },
+  { section: "Settings", title: "Manage your account and profile", body: "Use Edit profile here to update your universal profile. Account, privacy, notification and security preferences also belong in Settings.", action: "Show me Settings" },
 ];
 
 export default function DashboardClient({ userName, userId }: { userName: string; userId: string }) {
