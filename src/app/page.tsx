@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { ArrowRight, CalendarDays, Check, CheckCircle2, Compass, Handshake, MapPin, Sparkles, Users, Zap } from "lucide-react";
+import { ArrowRight, CalendarDays, Check, CheckCircle2, Compass, Handshake, MapPin, Sparkles, Users } from "lucide-react";
 
 const people = [
   { name: "Aarav Mehta", role: "Product Designer", image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=160&h=160&fit=crop&crop=faces" },
