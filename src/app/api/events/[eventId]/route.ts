@@ -33,6 +33,12 @@ const schema = z.object({
     speaker: z.string().max(120).optional(),
   })).max(50).default([]),
   intentions: z.array(z.string().uuid()).max(10).default([]),
+  matchingWeights: z.object({
+    SHARED_INTERESTS:z.number().min(0).max(100),
+    COMPLEMENTARY_SKILLS:z.number().min(0).max(100),
+    NETWORKING_GOALS:z.number().min(0).max(100),
+    QUESTIONNAIRE_COMPATIBILITY:z.number().min(0).max(100),
+  }).optional(),
 }).refine(v => new Date(v.endsAt)>new Date(v.startsAt),{message:"Event end must be after its start."});
 
 export async function GET(_request:Request,context:{params:Promise<{eventId:string}>}) {
@@ -77,6 +83,22 @@ export async function PATCH(request:Request,context:{params:Promise<{eventId:str
       }))});
       await tx.eventIntention.deleteMany({where:{eventId}});
       if(input.intentions.length)await tx.eventIntention.createMany({data:[...new Set(input.intentions)].map(intentionId=>({eventId,intentionId}))});
+      if(input.matchingWeights){
+        const criteria=await tx.matchingCriterion.findMany({where:{code:{in:Object.keys(input.matchingWeights)}}});
+        const configuration=await tx.matchingConfiguration.upsert({
+          where:{eventId_version:{eventId,version:1}},
+          create:{eventId,version:1,criteria:{create:criteria.map(item=>({criterionId:item.id,weight:input.matchingWeights![item.code as keyof typeof input.matchingWeights]??0,enabled:(input.matchingWeights![item.code as keyof typeof input.matchingWeights]??0)>0}))}},
+          update:{},
+        });
+        for(const item of criteria){
+          const weight=input.matchingWeights[item.code as keyof typeof input.matchingWeights]??0;
+          await tx.configurationCriterion.upsert({
+            where:{configurationId_criterionId:{configurationId:configuration.id,criterionId:item.id}},
+            create:{configurationId:configuration.id,criterionId:item.id,weight,enabled:weight>0},
+            update:{weight,enabled:weight>0},
+          });
+        }
+      }
     });
     return NextResponse.json({message:"Event setup saved."});
   }catch(error){
