@@ -102,7 +102,7 @@ export default function ProfileLinkScanner({ profile, onApplied }: { profile: Pr
         {result.projects?.length ? <div><strong>Public projects found</strong><ul>{result.projects.map(project=><li key={project.url}><a href={project.url} target="_blank" rel="noreferrer">{project.name}</a> — {project.description} {project.language && <small>({project.language})</small>}</li>)}</ul></div> : null}
         {result.publicRepos !== undefined && <p><strong>GitHub activity:</strong> {result.publicRepos} public repositories · {result.followers} followers</p>}
       </>}
-      <div className="scanner-preview-actions"><button className="btn btn-primary" type="button" onClick={apply} disabled={saving}>{saving ? "Adding…" : <><CheckCircle2 size={14}/> Add to my profile</>}</button><button className="btn btn-light" type="button" onClick={()=>setResult(null)}>Discard</button></div>
+      <div className="scanner-preview-actions"><button className="btn btn-primary" type="button" onClick={apply} disabled={saving}>{saving ? <><span className="loading-spinner" aria-hidden="true"/>Adding…</> : <><CheckCircle2 size={14}/> Add to my profile</>}</button><button className="btn btn-light" type="button" onClick={()=>setResult(null)}>Discard</button></div>
     </div>}
   </section>;
 }
