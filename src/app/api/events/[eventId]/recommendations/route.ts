@@ -22,7 +22,7 @@ export async function POST(_request:Request,context:{params:Promise<{eventId:str
  const ownIntentions=own.intentions.map(x=>x.intention.code);
  const ownAnswers=own.responses.flatMap(r=>r.answers.flatMap(a=>[a.textValue||"",...a.selections.map(s=>s.option.label)]));
  const participants=await prisma.eventParticipation.findMany({
-  where:{eventId,status:"ACTIVE",userId:{not:user.id},questionnaireCompletedAt:{not:null},intentionsCompletedAt:{not:null}},
+  where:{eventId,status:"ACTIVE",userId:{not:user.id},intentionsCompletedAt:{not:null}},
   include:{user:{include:{profile:{include:{skills:true,interests:true}}}},intentions:{include:{intention:true}},responses:{include:{answers:{include:{selections:{include:{option:true}}}}}}},
  });
  const eligible=participants.filter(p=>p.user.profile?.discoverable);
