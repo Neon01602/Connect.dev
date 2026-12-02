@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { EventQrGenerator, EventQrScanner } from "@/components/event-qr-tools";
 import {
   ArrowRight, Bell, CalendarDays, ChevronLeft, ChevronRight, Compass,
@@ -38,6 +38,7 @@ const guideSteps = [
 
 export default function DashboardClient({ userName, userId }: { userName: string; userId: string }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const initials = userName.split(/\\s+/).map(part => part[0]).slice(0, 2).join("").toUpperCase() || "U";
   const [active, setActive] = useState("Home");
   const [events, setEvents] = useState<EventItem[]>([]);
@@ -57,6 +58,11 @@ export default function DashboardClient({ userName, userId }: { userName: string
   const [qrCreate, setQrCreate] = useState(false);
   const [qrCodeValue, setQrCodeValue] = useState("");
   const [loggingOut, setLoggingOut] = useState(false);
+
+  useEffect(() => {
+    const incomingCode = searchParams.get("join");
+    if (incomingCode) { setCode(incomingCode.toUpperCase()); setJoin(true); }
+  }, [searchParams]);
 
   useEffect(() => {
     const key = "connectdev-guide-seen-" + userId;
