@@ -1804,3 +1804,80 @@ html,body{background:#08051f;color:#f5f4ff;font-family:Inter,"Aptos", "Segoe UI"
   .landing-hero-content:before{width:118%;height:135%;filter:blur(23px)}
   .landing-experience{margin:-10px auto 0}
 }
+
+
+/* Connect.dev app-wide theme — shared by authenticated pages, not the landing hero */
+:root{
+  --ink:#f3f0df;--muted:#a4a995;--line:#30382a;--violet:#c8ff00;--bg:#080a08;
+  color-scheme:dark;
+}
+html,body{background:#080a08;color:#f3f0df}
+.app-shell{background:#080a08;color:#f3f0df}
+.sidebar{background:#0d110b;border-color:#293123;color:#f3f0df}
+.brand{color:#f3f0df}
+.brand-mark{background:#c8ff00;color:#10130a}
+.nav-label{color:#78816c}
+.nav-link{color:#aab19e}
+.nav-link:hover,.nav-link.active{background:#1b2513;color:#c8ff00}
+.sidebar-bottom{border-color:#293123}
+.main-area{background:#080a08}
+.topbar{background:rgba(13,17,11,.94);border-color:#293123;color:#f3f0df}
+.search input,.input,button.input,select.input{
+  color:#f3f0df;background:#11170f;border-color:#35402e;
+}
+.search input::placeholder,.input::placeholder{color:#78816c}
+.search-icon{color:#a1ad8c}
+.icon-button{background:#141a11;border-color:#35402e;color:#c8d0bd}
+.avatar{background:#28351b;color:#c8ff00}
+.page-title{color:#f3f0df}
+.page-subtitle,.stat-label,.stat-note,.section-note,.person-detail{color:#a4a995}
+.btn-primary{background:#c8ff00;color:#10130a;box-shadow:0 5px 18px #c8ff001c}
+.btn-primary:hover{background:#d8ff54;color:#10130a}
+.btn-light,.pill{background:#202a16;color:#c8ff00}
+.btn-outline{background:#11170f;border-color:#3a4431;color:#e5eadc}
+.btn-danger{background:#351a18;color:#ffaaa1}
+.card,.public-profile-section,.public-profile-side-card,.public-profile-stat-card,
+.welcome-card,.live-now-card,.person-card-compact{
+  background:#10150f;border-color:#30382a;color:#f3f0df;
+}
+.stat-icon{background:#202a16;color:#c8ff00}
+.event-meta,.table th{color:#9ca58e}
+.event-footer,.person-row,.table td,.table th{border-color:#30382a}
+.table td{color:#dce2d3}
+.empty{color:#a4a995}
+.empty strong{color:#f3f0df}
+.field label{color:#dce2d3}
+.field small{color:#9ca58e}
+.input:focus,.search input:focus{border-color:#9fcf24;box-shadow:0 0 0 3px #c8ff0018}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{
+  outline:2px solid #c8ff00;outline-offset:2px;
+}
+@media(max-width:720px){
+  .topbar{background:#0d110b}
+  .page{color:#f3f0df}
+}
+
+/* Landing footer refinement */
+.landing-footer{
+  position:relative;grid-template-columns:minmax(240px,1.1fr) minmax(300px,1fr);
+  align-items:start;gap:clamp(30px,6vw,90px);
+  padding-top:58px;padding-bottom:27px;
+  background:linear-gradient(180deg,#090c08 0%,#060806 100%);
+}
+.landing-footer-main .landing-connect-logo{width:190px;max-height:68px;object-fit:contain}
+.landing-footer-main p{max-width:330px;font-size:12px;line-height:1.9;color:#a3aa96}
+.landing-footer-links{gap:clamp(35px,7vw,100px)}
+.landing-footer-links>div{min-width:115px;gap:14px}
+.landing-footer-links strong{font-size:10px;letter-spacing:1.3px;color:#c8ff00}
+.landing-footer-links a{width:max-content;max-width:100%;font-size:12px;color:#b8c0ac;transition:color .18s}
+.landing-footer-links a:hover{color:#c8ff00}
+.landing-footer-bottom{
+  padding-top:22px;margin-top:16px;border-color:#293123;color:#849079;
+  font-size:10px;line-height:1.6;
+}
+@media(max-width:680px){
+  .landing-footer{grid-template-columns:1fr;gap:27px;padding:38px 22px 23px}
+  .landing-footer-links{justify-content:flex-start;gap:clamp(42px,15vw,85px)}
+  .landing-footer-main .landing-connect-logo{width:165px}
+  .landing-footer-bottom{gap:8px}
+}
