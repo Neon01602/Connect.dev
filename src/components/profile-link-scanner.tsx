@@ -88,7 +88,7 @@ export default function ProfileLinkScanner({ profile, onApplied }: { profile: Pr
 
   return <section className="card profile-link-scanner">
     <div className="section-head"><div><div className="section-title"><ScanSearch size={17} style={{verticalAlign:"-3px",marginRight:7}}/> Link scanner</div><p className="section-note">Import public professional details from GitHub or your portfolio. Review before adding them to your profile.</p></div></div>
-    <div className="profile-scanner-input"><input value={url} onChange={e=>setUrl(e.target.value)} placeholder="Paste a GitHub, LinkedIn or portfolio URL" aria-label="Profile or portfolio URL"/><button className="btn btn-primary" type="button" onClick={scan} disabled={scanning || !url.trim()}>{scanning ? "Scanning…" : "Scan link"}</button></div>
+    <div className="profile-scanner-input"><input value={url} onChange={e=>setUrl(e.target.value)} placeholder="Paste a GitHub, LinkedIn or portfolio URL" aria-label="Profile or portfolio URL"/><button className="btn btn-primary" type="button" onClick={scan} disabled={scanning || !url.trim()}>{scanning ? <><span className="loading-spinner" aria-hidden="true"/>Scanning…</> : "Scan link"}</button></div>
     <p className="section-note">GitHub: public profile and repositories · Portfolio: public page title and description · LinkedIn: link only (details must be added manually).</p>
     {error && <p role="alert" className="scanner-error">{error}</p>}
     {notice && <p className="scanner-notice">{notice}</p>}
