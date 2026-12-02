@@ -19,6 +19,8 @@ function extractEventCode(value: string) {
 export function EventQrGenerator({ eventCode }: { eventCode: string }) {
   const [image, setImage] = useState("");
   const [error, setError] = useState("");
+  const [fullScreen, setFullScreen] = useState(false);
+  const [shareMessage, setShareMessage] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -40,8 +42,14 @@ export function EventQrGenerator({ eventCode }: { eventCode: string }) {
     <strong>{eventCode.toUpperCase()}</strong>
     {image && <div className="toolbar-actions">
       <a className="btn btn-primary" href={image} download={"connectdev-" + eventCode.toLowerCase() + ".png"}>Download QR PNG</a>
-      <button className="btn btn-outline" type="button" onClick={() => navigator.clipboard.writeText(eventCode.toUpperCase())}>Copy event code</button>
+      <button className="btn btn-outline" type="button" onClick={() => { void navigator.clipboard.writeText(eventCode.toUpperCase()).then(()=>setShareMessage("Event code copied.")); }}>Copy event code</button>
+      <button className="btn btn-outline" type="button" onClick={() => setFullScreen(true)}>Display full screen</button>
+      <button className="btn btn-outline" type="button" onClick={() => window.print()}>Print poster / Save PDF</button>
+      <button className="btn btn-outline" type="button" onClick={async () => { const joinUrl=new URL("/dashboard",window.location.origin);joinUrl.searchParams.set("join",eventCode.toUpperCase());try{if(navigator.share)await navigator.share({title:"Join my Connect.dev event",text:"Use event code "+eventCode.toUpperCase(),url:joinUrl.toString()});else{await navigator.clipboard.writeText(joinUrl.toString());setShareMessage("Join link copied.");}}catch{} }}>Share event</button>
     </div>}
+    {shareMessage&&<p className="section-note" role="status">{shareMessage}</p>}
+    {image&&<div className="qr-print-sheet"><h1>{eventCode.toUpperCase()}</h1><p>Scan this QR code to join the event on Connect.dev</p><Image src={image} alt="Event QR code" width={420} height={420} unoptimized/><p>Or enter event code: <strong>{eventCode.toUpperCase()}</strong></p></div>}
+    {fullScreen&&<div className="qr-fullscreen" role="dialog" aria-modal="true" aria-label="Full screen event QR code"><button className="btn btn-outline" type="button" onClick={()=>setFullScreen(false)}>Close</button><Image src={image} alt={"Connect.dev event QR code for "+eventCode} width={560} height={560} unoptimized/><h2>{eventCode.toUpperCase()}</h2><p>Scan to join this event</p></div>}
   </div>;
 }
 
