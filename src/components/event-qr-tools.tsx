@@ -2,10 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
-
-type Detection = { rawValue: string };
-type DetectorInstance = { detect: (source: HTMLVideoElement) => Promise<Detection[]> };
-type DetectorConstructor = new (options?: { formats: string[] }) => DetectorInstance;
+import { BrowserQRCodeReader } from "@zxing/browser";
 
 function extractEventCode(value: string) {
   try {
@@ -53,53 +50,40 @@ export function EventQrScanner({ onDetected, onClose }: { onDetected: (code: str
   const [unsupported, setUnsupported] = useState(false);
 
   useEffect(() => {
-    let stream: MediaStream | null = null;
-    let timer: number | undefined;
+    let controls: { stop: () => void } | undefined;
     let stopped = false;
-    const start = async () => {
+    const startScanner = async () => {
       if (!navigator.mediaDevices?.getUserMedia) {
         setUnsupported(true);
         setMessage("Camera scanning is not supported in this browser. Enter the event code instead.");
         return;
       }
-      const Detector = (window as unknown as { BarcodeDetector?: DetectorConstructor }).BarcodeDetector;
-      if (!Detector) {
-        setUnsupported(true);
-        setMessage("This browser does not support QR detection. Enter the event code instead.");
-        return;
-      }
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
-        if (stopped) { stream.getTracks().forEach(track => track.stop()); return; }
-        if (!videoRef.current) return;
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play();
-        const detector = new Detector({ formats: ["qr_code"] });
-        setMessage("Point your camera at a Connect.dev event QR code.");
-        timer = window.setInterval(async () => {
-          if (stopped || !videoRef.current) return;
-          try {
-            const results = await detector.detect(videoRef.current);
-            const code = results.map(item => extractEventCode(item.rawValue)).find(Boolean);
-            if (code) {
-              stopped = true;
-              if (timer) window.clearInterval(timer);
-              onDetectedRef.current(code);
-            } else if (results.length) {
-              setMessage("This QR code is not a Connect.dev event code. Keep scanning or enter the code manually.");
-            }
-          } catch { /* Wait for the next camera frame. */ }
-        }, 350);
+        const video = videoRef.current;
+        if (!video) return;
+        const reader = new BrowserQRCodeReader();
+        controls = await reader.decodeFromVideoDevice(undefined, video, result => {
+          if (stopped || !result) return;
+          const code = extractEventCode(result.getText());
+          if (code) {
+            stopped = true;
+            controls?.stop();
+            onDetectedRef.current(code);
+          } else {
+            setMessage("This QR code is not a Connect.dev event code. Keep scanning or enter the code manually.");
+          }
+        });
+        if (!stopped) setMessage("Point your camera at a Connect.dev event QR code.");
+        else controls.stop();
       } catch {
         setUnsupported(true);
         setMessage("Camera access is needed to scan. Allow camera permission or enter the event code.");
       }
     };
-    void start();
+    void startScanner();
     return () => {
       stopped = true;
-      if (timer) window.clearInterval(timer);
-      stream?.getTracks().forEach(track => track.stop());
+      controls?.stop();
     };
   }, []);
 
