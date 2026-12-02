@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Check, Handshake, LoaderCircle, Sparkles } from "lucide-react";
+import { Check, Handshake, Sparkles } from "lucide-react";
 import ProfileLinkButtons from "@/components/profile-link-buttons";
 import LoadingState from "@/components/loading-state";
 
@@ -79,7 +79,7 @@ export default function PublicProfile() {
       {error && <div className="journey-alert error" role="alert">{error}</div>}
       {notice && <div className="journey-alert success" role="status">{notice}</div>}
       <div className="public-profile-connect">
-        {profile.connectionStatus === "NONE" && <button className="btn btn-primary" type="button" disabled={busy} onClick={sendRequest}>{busy ? <><LoaderCircle className="loading-spinner" size={14}/> Sending request…</> : <><Handshake size={15}/> Connect</>}</button>}
+        {profile.connectionStatus === "NONE" && <button className="btn btn-primary" type="button" disabled={busy} onClick={sendRequest}>{busy ? <><span className="loading-spinner" aria-hidden="true"/> Sending request…</> : <><Handshake size={15}/> Connect</>}</button>}
         {profile.connectionStatus === "REQUEST_SENT" && <span className="pill"><Check size={12}/> Request sent</span>}
         {profile.connectionStatus === "REQUEST_RECEIVED" && <span className="pill">They sent you a request · Review in Connection requests</span>}
         {profile.connectionStatus === "CONNECTED" && <span className="pill"><Check size={12}/> Connected</span>}
