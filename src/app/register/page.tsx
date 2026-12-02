@@ -39,7 +39,7 @@ export default function RegisterPage() {
   return (
     <main className="auth-layout">
       <section className="auth-story">
-        <Link href="/" className="landing-brand auth-brand"><span className="landing-brand-mark">c.</span><span>connect<span className="landing-brand-accent">.dev</span></span></Link>
+        <Link href="/" className="auth-brand" aria-label="Connect.dev home"><img src="https://raw.githubusercontent.com/Neon01602/Connect.dev/main/connect-dev-logo-transparent.png" alt="Connect.dev" /></Link>
         <div className="auth-story-copy"><div className="landing-eyebrow landing-eyebrow-light">MEET WITH PURPOSE</div><h1>Your next meaningful connection starts here.</h1><p>One account for every event. Discover people who share your interests, find collaborators and build relationships that last.</p></div>
         <div className="auth-story-foot">Connect.dev · Meaningful connections, built around events.</div>
       </section>
