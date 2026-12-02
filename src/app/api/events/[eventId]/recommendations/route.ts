@@ -27,12 +27,13 @@ export async function POST(_request:Request,context:{params:Promise<{eventId:str
  });
  const eligible=participants.filter(p=>p.user.profile?.discoverable);
  const criteria=await prisma.matchingCriterion.findMany();
- const weights=new Map(criteria.map(c=>[c.code,Number(c.defaultWeight)]));
  const configuration=await prisma.matchingConfiguration.upsert({
   where:{eventId_version:{eventId,version:1}},
   create:{eventId,version:1,criteria:{create:criteria.map(c=>({criterionId:c.id,weight:c.defaultWeight,enabled:true}))}},
   update:{},
+  include:{criteria:{include:{criterion:true}}},
  });
+ const weights=new Map(configuration.criteria.map(c=>[c.criterion.code,Number(c.weight)]));
  const run=await prisma.matchingRun.create({data:{eventId,configurationId:configuration.id,algorithmVersion:"v2",status:"COMPLETED",completedAt:new Date()}});
  const scored=eligible.map(target=>{
   const profile=target.user.profile!;
