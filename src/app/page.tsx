@@ -1,64 +1,63 @@
 "use client";
 import Link from "next/link";
-import { ArrowRight, CalendarDays, CheckCircle2, Compass, Handshake, Sparkles, Users } from "lucide-react";
+import { ArrowRight, CalendarDays, CheckCircle2, Handshake, Sparkles, Users } from "lucide-react";
 
 export default function LandingPage() {
   return (
     <main className="landing-shell">
       <header className="landing-nav">
         <Link href="/" className="landing-brand"><span className="landing-brand-mark">c.</span><span>connect<span className="landing-brand-accent">.dev</span></span></Link>
-        <nav className="landing-nav-links"><a href="#how-it-works">How it works</a><a href="#why-connect">Why Connect.dev</a></nav>
-        <div className="landing-nav-actions"><Link className="landing-signin" href="/login">Sign in</Link><Link className="landing-button landing-button-primary landing-nav-cta" href="/register">Create account <ArrowRight size={15}/></Link></div>
+        <nav className="landing-nav-links"><a href="#how-it-works">How it works</a></nav>
+        <div className="landing-nav-actions"><Link className="landing-signin" href="/login">Sign in</Link><Link className="landing-button landing-button-primary landing-nav-cta" href="/register">Join Connect <ArrowRight size={14}/></Link></div>
       </header>
 
       <section className="landing-hero">
         <div className="landing-hero-grid">
           <div className="landing-hero-copy">
-            <div className="landing-eyebrow"><span className="landing-eyebrow-dot"/> EVENT-BASED PROFESSIONAL NETWORKING</div>
-            <h1>Good events bring people together. <span>Great connections keep them together.</span></h1>
-            <p className="landing-hero-description">Connect.dev helps you meet people who share your interests, understand your goals and can become part of your professional network — starting with the events you attend.</p>
-            <div className="landing-hero-actions"><Link href="/register" className="landing-button landing-button-primary">Create your free account <ArrowRight size={16}/></Link><Link href="/login" className="landing-button landing-button-secondary">I already have an account</Link></div>
-            <div className="landing-assurance"><CheckCircle2 size={15}/> One account for every event. Your profile stays yours.</div>
+            <div className="landing-eyebrow"><span className="landing-eyebrow-dot"/> NETWORK BEYOND THE EVENT</div>
+            <h1>Meet better. <span>Connect beyond.</span></h1>
+            <p className="landing-hero-description">Discover people who match your interests and goals at the events you attend.</p>
+            <div className="landing-hero-actions"><Link href="/register" className="landing-button landing-button-primary">Create free account <ArrowRight size={15}/></Link></div>
+            <div className="landing-assurance"><CheckCircle2 size={14}/> One profile. Connections that last.</div>
           </div>
 
-          <div className="landing-visual" aria-label="Illustration of an event and networking recommendations">
+          <div className="landing-visual" aria-label="Illustration of event networking">
             <div className="landing-visual-glow"/>
             <div className="landing-event-card">
-              <div className="landing-event-top"><span className="landing-event-label">ILLUSTRATIVE EVENT PREVIEW</span><span className="landing-event-status">EXAMPLE</span></div>
-              <div className="landing-event-icon"><CalendarDays size={23}/></div>
-              <div className="landing-event-title">Example event</div>
-              <div className="landing-event-meta">Community event · Online & in person</div>
+              <div className="landing-event-top"><span className="landing-event-label">EVENT PREVIEW</span><span className="landing-event-status">EXAMPLE</span></div>
+              <div className="landing-event-icon"><CalendarDays size={22}/></div>
+              <div className="landing-event-title">Tech meetup</div>
+              <div className="landing-event-meta">Ideas · People · Opportunities</div>
               <div className="landing-event-divider"/>
-              <div className="landing-attendees"><div className="landing-avatar-stack"><span>01</span><span>02</span><span>03</span></div><span>Illustrative participants</span></div>
+              <div className="landing-attendees"><div className="landing-avatar-stack"><span>01</span><span>02</span><span>03</span></div><span>Meet your community</span></div>
             </div>
-            <div className="landing-match-card"><div className="landing-match-head"><span className="landing-match-icon"><Sparkles size={14}/></span><span>EXAMPLE RECOMMENDATION</span><span className="landing-match-score">Illustrative</span></div><div className="landing-match-person"><div className="landing-match-avatar">P</div><div><strong>Example participant</strong><small>Product builder · AI enthusiast</small></div></div><p>Shared interests. Complementary goals. A reason to connect.</p></div>
-            <div className="landing-float-chip"><Handshake size={15}/> Connections that last beyond the event</div>
+            <div className="landing-match-card"><div className="landing-match-head"><span className="landing-match-icon"><Sparkles size={13}/></span><span>RECOMMENDED MATCH</span><span className="landing-match-score">Match</span></div><div className="landing-match-person"><div className="landing-match-avatar">P</div><div><strong>Like-minded people</strong><small>Shared interests and goals</small></div></div><p>Find your reason to connect.</p></div>
+            <div className="landing-float-chip"><Handshake size={14}/> Build lasting connections</div>
           </div>
         </div>
       </section>
 
-      <section className="landing-value-strip" id="why-connect">
-        <div><Users size={19}/><span><strong>People first</strong><small>Meet beyond the crowd</small></span></div>
-        <div><Compass size={19}/><span><strong>Relevant discovery</strong><small>Find people with shared goals</small></span></div>
-        <div><Handshake size={19}/><span><strong>Intentional connections</strong><small>Connect only when both agree</small></span></div>
+      <section className="landing-value-strip">
+        <div><Users size={18}/><span><strong>People first</strong><small>Discover your community</small></span></div>
+        <div><Sparkles size={18}/><span><strong>Relevant matches</strong><small>Based on your goals</small></span></div>
+        <div><Handshake size={18}/><span><strong>Mutual connections</strong><small>Both sides agree</small></span></div>
       </section>
 
       <section className="landing-how" id="how-it-works">
-        <div className="landing-section-heading"><div className="landing-eyebrow">A MORE MEANINGFUL WAY TO NETWORK</div><h2>From attending an event to building your network.</h2><p>Make every introduction more relevant, personal and useful.</p></div>
+        <div className="landing-section-heading"><div className="landing-eyebrow">SIMPLE BY DESIGN</div><h2>Turn events into connections.</h2></div>
         <div className="landing-steps">
-          <article><span className="landing-step-number">01</span><div className="landing-step-icon"><CalendarDays size={21}/></div><h3>Create or join an event</h3><p>Every member can create an event or join one with an event code. No separate organizer account needed.</p></article>
-          <article><span className="landing-step-number">02</span><div className="landing-step-icon"><Users size={21}/></div><h3>Share what matters to you</h3><p>Tell people about your goals and interests through an event-specific questionnaire.</p></article>
-          <article><span className="landing-step-number">03</span><div className="landing-step-icon"><Sparkles size={21}/></div><h3>Discover relevant people</h3><p>Explore recommendations based on shared interests, intentions and complementary goals.</p></article>
-          <article><span className="landing-step-number">04</span><div className="landing-step-icon"><Handshake size={21}/></div><h3>Build lasting connections</h3><p>Send a request when you want to connect. Accepted connections stay with you beyond the event.</p></article>
+          <article><span className="landing-step-number">01</span><div className="landing-step-icon"><CalendarDays size={20}/></div><h3>Join an event</h3><p>Use an event link, QR or code.</p></article>
+          <article><span className="landing-step-number">02</span><div className="landing-step-icon"><Users size={20}/></div><h3>Share your goals</h3><p>Tell others what matters to you.</p></article>
+          <article><span className="landing-step-number">03</span><div className="landing-step-icon"><Handshake size={20}/></div><h3>Connect</h3><p>Find relevant people and build your network.</p></article>
         </div>
       </section>
 
       <section className="landing-cta">
-        <div><div className="landing-eyebrow landing-eyebrow-light">YOUR NEXT CONNECTION IS OUT THERE</div><h2>Make the next event count.</h2><p>Start with one account. Discover people. Build a network that lasts.</p></div>
-        <Link href="/register" className="landing-button landing-button-white">Get started with Connect.dev <ArrowRight size={16}/></Link>
+        <div><div className="landing-eyebrow landing-eyebrow-light">MAKE IT COUNT</div><h2>Your next connection starts here.</h2></div>
+        <Link href="/register" className="landing-button landing-button-white">Get started <ArrowRight size={15}/></Link>
       </section>
 
-      <footer className="landing-footer"><Link href="/" className="landing-brand"><span className="landing-brand-mark">c.</span><span>connect<span className="landing-brand-accent">.dev</span></span></Link><span>Meaningful connections, built around events.</span><div><Link href="/login">Sign in</Link><Link href="/register">Create account</Link></div></footer>
+      <footer className="landing-footer"><Link href="/" className="landing-brand"><span className="landing-brand-mark">c.</span><span>connect<span className="landing-brand-accent">.dev</span></span></Link><span>Meaningful connections, beyond events.</span><div><Link href="/login">Sign in</Link><Link href="/register">Join</Link></div></footer>
     </main>
   );
 }
