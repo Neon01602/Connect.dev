@@ -190,6 +190,9 @@ export default function DashboardClient({ userName, userId }: { userName: string
   useEffect(() => {
     const incomingCode = searchParams.get("join");
     if (incomingCode) { setCode(incomingCode.toUpperCase()); setJoin(true); }
+    const section = searchParams.get("section");
+    const sectionMap: Record<string,string> = { requests: "Connection requests", matches: "Mutual matches", connections: "Connections", profile: "My profile", events: "Events", home: "Home" };
+    if (section && sectionMap[section]) setActive(sectionMap[section]);
   }, [searchParams]);
 
   useEffect(() => {
