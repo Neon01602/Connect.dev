@@ -102,7 +102,7 @@ export async function PATCH(request:Request,context:{params:Promise<{eventId:str
           });
         }
       }
-    });
+    }, { maxWait: 10000, timeout: 20000 });
     return NextResponse.json({message:"Event setup saved."});
   }catch(error){
     if(error instanceof z.ZodError)return NextResponse.json({error:error.issues[0]?.message||"Invalid event setup."},{status:400});
