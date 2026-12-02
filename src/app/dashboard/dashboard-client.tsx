@@ -68,7 +68,7 @@ const guideSteps = [
 export default function DashboardClient({ userName, userId }: { userName: string; userId: string }) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const initials = userName.split(/\\s+/).map(part => part[0]).slice(0, 2).join("").toUpperCase() || "U";
+  const initials = userName.split(/\s+/).map(part => part[0]).slice(0, 2).join("").toUpperCase() || "U";
   const [active, setActive] = useState("Home");
   const [events, setEvents] = useState<EventItem[]>([]);
   const [create, setCreate] = useState(false);
@@ -134,7 +134,7 @@ export default function DashboardClient({ userName, userId }: { userName: string
         setProfile(loaded);
         setProfileForm(profileToForm(loaded));
       })
-      .catch(() => { if (!cancelled) toast("Your profile could not be loaded. Please refresh the page."); })
+      .catch(() => { if (!cancelled) setNotice("Your profile could not be loaded. Please refresh the page."); })
       .finally(() => { if (!cancelled) setProfileLoading(false); });
     return () => { cancelled = true; };
   }, [userName]);
@@ -247,7 +247,7 @@ export default function DashboardClient({ userName, userId }: { userName: string
   const saveProfile = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (profileSaving) return;
-    const parseLines = (value: string) => value.split(/\\r?\\n/).map(item => item.trim()).filter(Boolean);
+    const parseLines = (value: string) => value.split(/\r?\n/).map(item => item.trim()).filter(Boolean);
     const parseList = (value: string) => value.split(",").map(item => item.trim()).filter(Boolean);
     const links = parseLines(profileForm.links).map(line => {
       const separator = line.indexOf("|");
@@ -373,7 +373,7 @@ export default function DashboardClient({ userName, userId }: { userName: string
           {active === "My profile" && <div className="profile-layout">
             <section className="card">
               <div className="profile-header">
-                <div className="avatar profile-avatar" role={profile.avatarUrl ? "img" : undefined} aria-label={profile.avatarUrl ? profile.displayName + " profile picture" : undefined} style={profile.avatarUrl ? { backgroundImage: "url(\\\"" + profile.avatarUrl + "\\\")", backgroundSize: "cover", backgroundPosition: "center" } : undefined}>{!profile.avatarUrl && (profile.displayName || userName).split(/\\s+/).map(part => part[0]).slice(0,2).join("").toUpperCase()}</div>
+                <div className="avatar profile-avatar" role={profile.avatarUrl ? "img" : undefined} aria-label={profile.avatarUrl ? profile.displayName + " profile picture" : undefined} style={profile.avatarUrl ? { backgroundImage: "url(\\\"" + profile.avatarUrl + "\\\")", backgroundSize: "cover", backgroundPosition: "center" } : undefined}>{!profile.avatarUrl && (profile.displayName || userName).split(/\s+/).map(part => part[0]).slice(0,2).join("").toUpperCase()}</div>
                 <div><div className="section-title">{profile.displayName || userName}</div><div className="section-note">{profile.designation || "Add a professional designation"}{profile.organisation ? " · " + profile.organisation : ""}</div><div className="section-note">{profile.location || "Location not added"}</div></div>
               </div>
               {profileLoading ? <p className="section-note">Loading your profile…</p> : <>
