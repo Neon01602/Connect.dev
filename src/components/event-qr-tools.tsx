@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
+import Image from "next/image";
 import { BrowserQRCodeReader } from "@zxing/browser";
 
 function extractEventCode(value: string) {
@@ -35,7 +36,7 @@ export function EventQrGenerator({ eventCode }: { eventCode: string }) {
   if (!eventCode.trim()) return <p className="section-note">Enter an event code to generate its QR code.</p>;
   return <div className="qr-generator">
     {error && <p role="alert">{error}</p>}
-    {image && <img src={image} alt={"Connect.dev event QR code for " + eventCode} width={240} height={240}/>}
+    {image && <Image src={image} alt={"Connect.dev event QR code for " + eventCode} width={240} height={240} unoptimized/>}
     <strong>{eventCode.toUpperCase()}</strong>
     {image && <div className="toolbar-actions">
       <a className="btn btn-primary" href={image} download={"connectdev-" + eventCode.toLowerCase() + ".png"}>Download QR PNG</a>
