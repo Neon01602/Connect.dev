@@ -275,6 +275,7 @@ export default function DashboardClient({ userName, userId }: { userName: string
       setProfile(result.profile);
       setProfileForm(profileToForm(result.profile));
       setProfileEditorOpen(false);
+      router.refresh();
       toast("Profile updated successfully.");
     } catch (error) {
       toast(error instanceof Error ? error.message : "Unable to save your profile.");
