@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import LoadingState from "@/components/loading-state";
 
 type Q={prompt:string;type:"SINGLE_CHOICE"|"MULTIPLE_CHOICE"|"DROPDOWN"|"TEXT"|"LONG_TEXT";required:boolean;allowOther:boolean;options:string[]};
 type Session={title:string;description:string;speaker:string;startsAt:string;endsAt:string};
@@ -110,7 +111,7 @@ export default function EventBuilder({initialEventId}:{initialEventId?:string}){
  };
  const updateQ=(index:number,patch:Partial<Q>)=>setQuestions(old=>old.map((q,i)=>i===index?{...q,...patch}:q));
  const updateSession=(index:number,patch:Partial<Session>)=>setSessions(old=>old.map((s,i)=>i===index?{...s,...patch}:s));
- if(loadingDraft)return <main className="builder-shell"><div className="card">Loading saved draft…</div></main>;
+ if(loadingDraft)return <main className="builder-shell"><LoadingState label="Loading saved event draft" variant="card"/></main>;
  return <main className="builder-shell"><header className="builder-header"><Link href="/dashboard">← Dashboard</Link><div><span>CONNECT.DEV EVENT STUDIO</span><h1>{initialEventId?"Resume event setup":"Create an event"}</h1><p>Build your event, publish it and invite the right people.</p></div><button className="btn btn-outline" onClick={saveDraft} disabled={busy}>Save draft</button></header>
   <div className="builder-progress"><div style={{width:((step+1)/steps.length*100)+"%"}}/></div>
   <div className="builder-layout"><aside className="builder-steps">{steps.map((label,index)=><button key={label} className={step===index?"active":index<step?"complete":""} onClick={()=>{if(index<step)setStep(index)}}><span>{index<step?"✓":index+1}</span>{label}</button>)}</aside>
