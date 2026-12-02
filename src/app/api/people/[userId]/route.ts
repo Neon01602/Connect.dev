@@ -10,15 +10,19 @@ export async function GET(_request:Request,context:{params:Promise<{userId:strin
  if(!shared)return NextResponse.json({error:"You can view profiles of active participants in your events."},{status:403});
  const profile=await prisma.profile.findUnique({where:{userId},include:{skills:true,interests:true,links:true}});
  if(!profile||!profile.discoverable)return NextResponse.json({error:"This profile is unavailable."},{status:404});
- const [connection,request]=await Promise.all([
+ const [connection,request,totalConnections]=await Promise.all([
   prisma.connection.findFirst({where:{status:"ACTIVE",OR:[{userLowId:user.id,userHighId:userId},{userLowId:userId,userHighId:user.id}]} }),
   prisma.connectionRequest.findFirst({where:{eventId:shared.eventId,OR:[{senderId:user.id,receiverId:userId},{senderId:userId,receiverId:user.id}],status:"PENDING"}}),
+  prisma.connection.count({where:{status:"ACTIVE",OR:[{userLowId:userId},{userHighId:userId}]}}),
  ]);
+ const completeness=[profile.about,profile.headline,profile.organisation,profile.location,profile.avatarUrl,profile.skills.length,profile.interests.length,profile.recentWorks.length,profile.links.length].filter(Boolean).length;
+ const popularityScore=Math.round((Math.min(totalConnections,20)/20)*65+(completeness/9)*35);
  return NextResponse.json({profile:{
   userId,displayName:profile.displayName,headline:profile.headline,organisation:profile.organisation,
   location:profile.location,about:profile.about,avatarUrl:profile.avatarUrl,recentWorks:profile.recentWorks,
   achievements:profile.achievements,skills:profile.skills.map(x=>x.name),interests:profile.interests.map(x=>x.name),
   links:profile.links.map(x=>({platform:x.platform,url:x.url})),event:shared.event,
+  totalConnections,popularityScore,
   connectionStatus:connection?"CONNECTED":request?(request.senderId===user.id?"REQUEST_SENT":"REQUEST_RECEIVED"):"NONE",
  }});
 }
