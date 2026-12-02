@@ -34,7 +34,7 @@ This audit reflects code added in the current milestone. It is not a claim that 
 - Floating incoming-request card and persistent notification inbox with read state.
 - Profile discoverability control.
 - Account deletion/deactivation requires password confirmation, revokes sessions, anonymises profile details and protects upcoming/live hosted events.
-- Branded 403 and 404 pages.\n- Profile social/professional links render as labelled platform buttons on own and participant profiles; URLs are restricted to HTTP/HTTPS.\n- Public participant profiles show a connection total and an explicitly labelled heuristic popularity score.\n- Shared accessible loading skeletons, shimmer indicators and spinners for route transitions and key data/submission states.\n- Event QR supports PNG download, copy code, full-screen display, native share (with copy fallback) and browser print / Save as PDF.\n- Creator can export a privacy-safe participant networking CSV with participation and completion statuses.
+- Branded 403 and 404 pages.\n- Profile social/professional links render as labelled platform buttons on own and participant profiles; URLs are restricted to HTTP/HTTPS.\n- Participant profile exposes event discovery context, mutual-match state and a Connect action that creates a request tied to that event.\n- Connections list supports search by name, designation and organisation.\n- Public participant profiles show a connection total and an explicitly labelled heuristic popularity score.\n- Shared accessible loading skeletons, shimmer indicators and spinners for route transitions and key data/submission states.\n- Event QR supports PNG download, copy code, full-screen display, native share (with copy fallback) and browser print / Save as PDF.\n- Creator can export a privacy-safe participant networking CSV with participation and completion statuses.
 
 ## Remaining gaps
 
@@ -49,7 +49,7 @@ This audit reflects code added in the current milestone. It is not a claim that 
 - Matching is a transparent baseline, not a trained/validated recommendation model.
 - Complementary-skill semantics, filters, 20-item pagination and full recommendation tuning UI need refinement.
 - Immediate request card is a dashboard inbox overlay; true online presence / push delivery is not implemented.
-- Connection search and profile-based connection removal confirmation need further UI polish.
+- Profile-based connection removal confirmation and richer network search/filter controls still need UI polish.
 - Mutual-match symmetry and scoring thresholds require product acceptance tests.
 
 ### Account and security
