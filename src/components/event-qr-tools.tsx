@@ -84,7 +84,7 @@ export function EventQrScanner({ onDetected, onClose }: { onDetected: (code: str
             if (code) {
               stopped = true;
               if (timer) window.clearInterval(timer);
-              onDetected(code);
+              onDetectedRef.current(code);
             } else if (results.length) {
               setMessage("This QR code is not a Connect.dev event code. Keep scanning or enter the code manually.");
             }
@@ -101,7 +101,7 @@ export function EventQrScanner({ onDetected, onClose }: { onDetected: (code: str
       if (timer) window.clearInterval(timer);
       stream?.getTracks().forEach(track => track.stop());
     };
-  }, [onDetected]);
+  }, []);
 
   return <div className="qr-scanner">
     {!unsupported && <video ref={videoRef} muted playsInline aria-label="QR code camera viewfinder"/>}
