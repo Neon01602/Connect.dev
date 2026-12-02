@@ -45,7 +45,7 @@ export async function GET() {
       interests: profile.interests.map(item => item.name),
       links: profile.links.map(({ platform, url }) => ({ platform, url })),
       networkOverview: { connections, eventsAttended },
-    } : { networkOverview: { connections, eventsAttended } },
+    } : null,
   });
 }
 
