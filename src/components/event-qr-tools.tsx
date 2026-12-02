@@ -21,22 +21,26 @@ export function EventQrGenerator({ eventCode }: { eventCode: string }) {
   const [error, setError] = useState("");
   const [fullScreen, setFullScreen] = useState(false);
   const [shareMessage, setShareMessage] = useState("");
+  const [generating, setGenerating] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
     setImage("");
     setError("");
-    if (!eventCode.trim()) return;
+    setGenerating(true);
+    if (!eventCode.trim()) { setGenerating(false); return; }
     const payload = new URL("/dashboard", window.location.origin);
     payload.searchParams.set("join", eventCode.trim().toUpperCase());
     QRCode.toDataURL(payload.toString(), { width: 320, margin: 2, errorCorrectionLevel: "M" })
       .then(value => { if (!cancelled) setImage(value); })
-      .catch(() => { if (!cancelled) setError("Could not generate the QR code. Please try again."); });
+      .catch(() => { if (!cancelled) setError("Could not generate the QR code. Please try again."); })
+      .finally(() => { if (!cancelled) setGenerating(false); });
     return () => { cancelled = true; };
   }, [eventCode]);
 
   if (!eventCode.trim()) return <p className="section-note">Enter an event code to generate its QR code.</p>;
   return <div className="qr-generator">
+    {generating && <p className="section-note" role="status"><span className="loading-spinner" aria-hidden="true"/> Generating QR code…</p>}
     {error && <p role="alert">{error}</p>}
     {image && <Image src={image} alt={"Connect.dev event QR code for " + eventCode} width={240} height={240} unoptimized/>}
     <strong>{eventCode.toUpperCase()}</strong>
@@ -108,7 +112,7 @@ export function EventQrScanner({ onDetected, onClose }: { onDetected: (code: str
 
   return <div className="qr-scanner">
     {!unsupported && <video ref={videoRef} muted playsInline aria-label="QR code camera viewfinder"/>}
-    <p role="status">{message}</p>
+    <p role="status">{message==="Starting camera…"&&<span className="loading-spinner" aria-hidden="true"/>}{message}</p>
     <button type="button" className="btn btn-outline" onClick={() => { stopCameraRef.current(); onClose(); }}>Close scanner</button>
   </div>;
 }
