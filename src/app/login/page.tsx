@@ -1,10 +1,57 @@
 "use client";
-import {useState} from "react";
-import {useRouter} from "next/navigation";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
-import {ArrowRight,Eye,EyeOff} from "lucide-react";
-export default function LoginPage(){
- const router=useRouter(),[mode,setMode]=useState<"login"|"register">("login"),[name,setName]=useState(""),[email,setEmail]=useState(""),[password,setPassword]=useState(""),[show,setShow]=useState(false),[error,setError]=useState(""),[busy,setBusy]=useState(false);
- async function submit(e:React.FormEvent){e.preventDefault();setError("");setBusy(true);try{const response=await fetch("/api/auth/"+(mode==="login"?"login":"register"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(mode==="login"?{email,password}:{name,email,password})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Unable to continue.");router.push("/");router.refresh();}catch(err){setError(err instanceof Error?err.message:"Something went wrong.");}finally{setBusy(false);}}
- return <main style={{minHeight:"100vh",display:"grid",gridTemplateColumns:"1fr 1fr",background:"#fff"}}><section style={{padding:"8vw",display:"flex",flexDirection:"column",justifyContent:"center",background:"linear-gradient(145deg,#211d48,#4d43a4)",color:"#fff"}}><Link href="/" className="brand" style={{color:"#fff",padding:0}}><span className="brand-mark">c.</span> connect.dev</Link><div style={{maxWidth:470,marginTop:90}}><div className="eyebrow" style={{color:"#c7c0ff"}}>MEET WITH PURPOSE</div><h1 style={{fontSize:"clamp(36px,5vw,58px)",letterSpacing:-2.5,lineHeight:1.04,margin:"18px 0"}}>Your next meaningful connection starts here.</h1><p style={{color:"#d2cff1",lineHeight:1.8,fontSize:14}}>Discover the people behind every event. Find shared interests, build relationships and turn introductions into opportunities.</p></div><div style={{marginTop:"auto",fontSize:11,color:"#c2bdf0"}}>Connect.dev · A better way to meet.</div></section><section style={{padding:"8vw",display:"grid",placeItems:"center"}}><div style={{width:"min(100%,390px)"}}><div className="eyebrow">WELCOME TO CONNECT.DEV</div><h2 style={{fontSize:30,letterSpacing:-1,margin:"10px 0 7px"}}>{mode==="login"?"Welcome back":"Create your account"}</h2><p className="page-subtitle">{mode==="login"?"Sign in to continue building your network.":"One account. Your profile. Connections across events."}</p><div style={{display:"flex",gap:8,background:"#f5f4fa",padding:4,borderRadius:10,margin:"25px 0"}}><button className={"btn "+(mode==="login"?"btn-primary":"")} style={{flex:1}} onClick={()=>setMode("login")}>Sign in</button><button className={"btn "+(mode==="register"?"btn-primary":"")} style={{flex:1}} onClick={()=>setMode("register")}>Create account</button></div><form onSubmit={submit}>{mode==="register"&&<div className="field"><label>Full name</label><input className="input" required minLength={2} value={name} onChange={e=>setName(e.target.value)} placeholder="Your name"/></div>}<div className="field"><label>Email address</label><input className="input" type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></div><div className="field"><label>Password</label><div style={{position:"relative"}}><input className="input" style={{paddingRight:42}} type={show?"text":"password"} minLength={mode==="register"?10:1} required value={password} onChange={e=>setPassword(e.target.value)} placeholder={mode==="register"?"At least 10 characters":"Your password"}/><button type="button" onClick={()=>setShow(!show)} style={{position:"absolute",right:12,top:10,border:0,background:"transparent",color:"#999"}}>{show?<EyeOff size={16}/>:<Eye size={16}/>}</button></div>{mode==="register"&&<small>Use at least 10 characters.</small>}</div>{error&&<p style={{fontSize:11,color:"#c44",background:"#fff1f1",padding:10,borderRadius:8}}>{error}</p>}<button className="btn btn-primary" style={{width:"100%",marginTop:10}} disabled={busy}>{busy?"Please wait...":mode==="login"?"Sign in":"Create account"} <ArrowRight size={14}/></button></form><p style={{fontSize:10,color:"#999",lineHeight:1.6,marginTop:20}}>By continuing, you agree to use Connect.dev respectfully. Email verification and password recovery will be added before production release.</p><p style={{fontSize:11,color:"#999",marginTop:25,textAlign:"center"}}><Link href="/" style={{color:"#6658e8"}}>← Back to dashboard preview</Link></p></div></section></main>;
+import { ArrowRight, Eye, EyeOff } from "lucide-react";
+
+export default function LoginPage() {
+  const router = useRouter();
+  const [email,setEmail] = useState("");
+  const [password,setPassword] = useState("");
+  const [showPassword,setShowPassword] = useState(false);
+  const [error,setError] = useState("");
+  const [busy,setBusy] = useState(false);
+
+  async function submit(event:React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    setBusy(true);
+    try {
+      const response = await fetch("/api/auth/login", {
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({email,password})
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Unable to sign in.");
+      router.replace("/dashboard");
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <main className="auth-layout">
+      <section className="auth-story">
+        <Link href="/" className="landing-brand auth-brand"><span className="landing-brand-mark">c.</span><span>connect<span className="landing-brand-accent">.dev</span></span></Link>
+        <div className="auth-story-copy"><div className="landing-eyebrow landing-eyebrow-light">WELCOME BACK</div><h1>Your network is waiting.</h1><p>Pick up where you left off. Find your next event, discover relevant people and keep meaningful connections growing.</p></div>
+        <div className="auth-story-foot">Connect.dev · Meaningful connections, built around events.</div>
+      </section>
+      <section className="auth-panel"><div className="auth-form-wrap">
+        <div className="landing-eyebrow">SIGN IN</div>
+        <h2>Welcome back</h2>
+        <p className="auth-subtitle">Sign in to continue building your network.</p>
+        <form onSubmit={submit} className="auth-form">
+          <div className="field"><label htmlFor="email">Email address</label><input id="email" className="input" type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></div>
+          <div className="field"><label htmlFor="password">Password</label><div className="auth-password-wrap"><input id="password" className="input" type={showPassword?"text":"password"} autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)} placeholder="Your password"/><button type="button" className="auth-eye" aria-label={showPassword?"Hide password":"Show password"} onClick={()=>setShowPassword(!showPassword)}>{showPassword?<EyeOff size={17}/>:<Eye size={17}/>}</button></div></div>
+          {error&&<p className="auth-error" role="alert">{error}</p>}
+          <button className="landing-button landing-button-primary auth-submit" type="submit" disabled={busy}>{busy?"Signing in...":"Sign in"} <ArrowRight size={16}/></button>
+        </form>
+        <p className="auth-switch">New to Connect.dev? <Link href="/register">Create an account</Link></p>
+        <Link href="/" className="auth-back">← Back to Connect.dev</Link>
+      </div></section>
+    </main>
+  );
 }
