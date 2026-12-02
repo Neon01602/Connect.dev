@@ -22,7 +22,7 @@ export default function EventBuilder({initialEventId}:{initialEventId?:string}){
  const [questions,setQuestions]=useState<Q[]>([initialQ()]);
  const [availableIntentions,setAvailableIntentions]=useState<{id:string;label:string}[]>([]),[selectedIntentions,setSelectedIntentions]=useState<string[]>([]);
  const [weights,setWeights]=useState(defaults);
- const [busy,setBusy]=useState(false),[error,setError]=useState(""),[saved,setSaved]=useState(false),[loadingDraft,setLoadingDraft]=useState(Boolean(initialEventId));
+ const [busy,setBusy]=useState(false),[error,setError]=useState(""),[loadingDraft,setLoadingDraft]=useState(Boolean(initialEventId));
  useEffect(()=>{if(!initialEventId)return;let active=true;(async()=>{
   try{
    const res=await fetch("/api/events/"+initialEventId);const data=await res.json();if(!res.ok)throw new Error(data.error||"Unable to load draft.");
@@ -90,7 +90,7 @@ export default function EventBuilder({initialEventId}:{initialEventId?:string}){
     await saveSetup(id);await saveQuestionnaire(id);
     const response=await fetch("/api/events/"+id+"/publish",{method:"POST"});const data=await response.json();
     if(!response.ok)throw new Error(data.error||"Unable to publish event.");
-    setSaved(true);router.push("/dashboard");
+    router.push("/dashboard");
    }
   }catch(e){setError(e instanceof Error?e.message:"Unable to continue.");}
   finally{setBusy(false);}
