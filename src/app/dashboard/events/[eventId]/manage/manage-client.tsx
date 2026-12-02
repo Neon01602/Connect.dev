@@ -18,7 +18,7 @@ export default function ManageEvent({eventId}:{eventId:string}){
    rows.push([data.event.name,p.user.profile?.displayName||"Connect.dev member",p.user.profile?.headline||"",p.user.profile?.organisation||"",new Date(p.joinedAt).toISOString(),p.questionnaireCompletedAt?"Yes":"No",p.intentionsCompletedAt?"Yes":"No"]);
   }
   const csv=rows.map(row=>row.map(value=>'"'+String(value??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
-  const blob=new Blob(["\\uFEFF",csv],{type:"text/csv;charset=utf-8"});
+  const blob=new Blob(["\uFEFF",csv],{type:"text/csv;charset=utf-8"});
   const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download="connectdev-"+eventId+"-networking-report.csv";document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
  };
  if(!data)return <main className="journey-shell">{error?<div className="card" role="alert">{error}</div>:<LoadingState label="Loading event management" variant="card"/>}</main>;
