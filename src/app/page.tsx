@@ -7,7 +7,7 @@ export default function LandingPage() {
     <main className="landing-shell">
       <header className="landing-nav">
         <Link href="/" className="landing-brand"><img className="connect-logo landing-connect-logo" src="https://raw.githubusercontent.com/Neon01602/Connect.dev/main/connect-dev-logo-transparent.png" alt="Connect.dev"/></Link>
-        <nav className="landing-nav-links"><a href="#how-it-works">How it works</a></nav>
+        <nav className="landing-nav-links" aria-label="Main navigation"><a href="#how-it-works">How it works</a></nav>
         <div className="landing-nav-actions"><Link className="landing-signin" href="/login">Sign in</Link><Link className="landing-button landing-button-primary landing-nav-cta" href="/register">Join Connect <ArrowRight size={14}/></Link></div>
       </header>
 
@@ -44,16 +44,16 @@ export default function LandingPage() {
       </section>
 
       <section className="landing-how" id="how-it-works">
-        <div className="landing-section-heading"><div className="landing-eyebrow">SIMPLE BY DESIGN</div><h2>Turn events into connections.</h2></div>
+        <div className="landing-section-heading"><div className="landing-eyebrow">A BETTER WAY TO NETWORK</div><h2>Turn events into connections.</h2><p>Less random introductions. More conversations with people who share your direction.</p></div>
         <div className="landing-steps">
-          <article><span className="landing-step-number">01</span><div className="landing-step-icon"><CalendarDays size={20}/></div><h3>Join an event</h3><p>Use an event link, QR or code.</p></article>
-          <article><span className="landing-step-number">02</span><div className="landing-step-icon"><Users size={20}/></div><h3>Share your goals</h3><p>Tell others what matters to you.</p></article>
-          <article><span className="landing-step-number">03</span><div className="landing-step-icon"><Handshake size={20}/></div><h3>Connect</h3><p>Find relevant people and build your network.</p></article>
+          <article><span className="landing-step-number">01 / DISCOVER</span><div className="landing-step-icon"><CalendarDays size={20}/></div><h3>Join an event</h3><p>Use an event link, QR or code.</p></article>
+          <article><span className="landing-step-number">02 / ALIGN</span><div className="landing-step-icon"><Users size={20}/></div><h3>Share your goals</h3><p>Tell others what matters to you.</p></article>
+          <article><span className="landing-step-number">03 / CONNECT</span><div className="landing-step-icon"><Handshake size={20}/></div><h3>Connect</h3><p>Find relevant people and build your network.</p></article>
         </div>
       </section>
 
       <section className="landing-cta">
-        <div><div className="landing-eyebrow landing-eyebrow-light">MAKE IT COUNT</div><h2>Your next connection starts here.</h2></div>
+        <div><div className="landing-eyebrow landing-eyebrow-light">MAKE IT COUNT</div><h2>Your next connection starts here.</h2><p>Build a network that continues long after the event ends.</p></div>
         <Link href="/register" className="landing-button landing-button-white">Get started <ArrowRight size={15}/></Link>
       </section>
 
