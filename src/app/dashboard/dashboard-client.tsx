@@ -427,7 +427,7 @@ export default function DashboardClient({ userName, userId }: { userName: string
           <div className="search"><Search size={15} className="search-icon"/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search your events..."/></div>
           <div className="top-actions">
             <button className="icon-button help-icon" aria-label="Open guided tour" onClick={() => openGuide()}><HelpCircle size={17}/></button>
-            <button className="icon-button" aria-label="Notifications" onClick={() => router.push("/dashboard/notifications")}><Bell size={16}/></button>
+            <button className="icon-button" aria-label="Notifications" onClick={() => router.push("/dashboard/notifications" as Route)}><Bell size={16}/></button>
             <div className="avatar">{initials}</div>
           </div>
         </header>
@@ -447,7 +447,7 @@ export default function DashboardClient({ userName, userId }: { userName: string
               <div className="home-columns">
                 <section className="card home-panel">
                   <div className="section-head section-head-tight"><div><div className="section-title">Your events</div><div className="section-note">{events.length} event{events.length === 1 ? "" : "s"} created or joined</div></div><button className="btn btn-light" onClick={() => setActive("Events")}>View all <ArrowRight size={13}/></button></div>
-                  {events.length ? <div className="home-event-list">{events.slice(0, 3).map(event => <button key={event.id} className="home-event-row" onClick={() => setActive("Events")}><span className="home-event-icon"><CalendarDays size={16}/></span><span className="home-event-copy"><strong>{event.name}</strong><small>{event.date} · {event.people} participants</small></span><ArrowRight size={14}/></button>)}</div> : <EmptyState icon={<CalendarDays size={22}/>} title="No events yet" body="Create your first event or join one using an event code." action={<><button className="btn btn-primary" onClick={() => router.push("/dashboard/events/new")}><Plus size={13}/> Create event</button><button className="btn btn-outline" onClick={() => setJoin(true)}><Ticket size={13}/> Join event</button></>}/>}
+                  {events.length ? <div className="home-event-list">{events.slice(0, 3).map(event => <button key={event.id} className="home-event-row" onClick={() => setActive("Events")}><span className="home-event-icon"><CalendarDays size={16}/></span><span className="home-event-copy"><strong>{event.name}</strong><small>{event.date} · {event.people} participants</small></span><ArrowRight size={14}/></button>)}</div> : <EmptyState icon={<CalendarDays size={22}/>} title="No events yet" body="Create your first event or join one using an event code." action={<><button className="btn btn-primary" onClick={() => router.push("/dashboard/events/new" as Route)}><Plus size={13}/> Create event</button><button className="btn btn-outline" onClick={() => setJoin(true)}><Ticket size={13}/> Join event</button></>}/>}
                 </section>
                 <section className="card home-panel">
                   <div className="section-head section-head-tight"><div><div className="section-title">Your network</div><div className="section-note">{network.connections.length} accepted connection{network.connections.length === 1 ? "" : "s"}</div></div><button className="btn btn-light" onClick={() => setActive("Connections")}>View <ArrowRight size={13}/></button></div>
