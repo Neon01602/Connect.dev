@@ -1,15 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="840" height="190" viewBox="0 0 840 190" fill="none">
-  <defs>
-    <linearGradient id="main" x1="14" y1="160" x2="155" y2="28" gradientUnits="userSpaceOnUse"><stop stop-color="#073BFF"/><stop offset=".55" stop-color="#176BFF"/><stop offset="1" stop-color="#806BFF"/></linearGradient>
-    <linearGradient id="branch" x1="86" y1="96" x2="150" y2="14" gradientUnits="userSpaceOnUse"><stop stop-color="#315BFF"/><stop offset="1" stop-color="#8A79FF"/></linearGradient>
-  </defs>
-  <g stroke-linecap="round" stroke-linejoin="round">
-    <path d="M18 75 C18 128 45 155 83 155 C121 155 148 128 148 75" stroke="url(#main)" stroke-width="13"/>
-    <path d="M83 101 C83 52 53 43 53 20 M83 101 C83 52 113 43 113 20" stroke="url(#branch)" stroke-width="11"/>
-  </g>
-  <circle cx="18" cy="75" r="13" fill="#172BFF"/><circle cx="148" cy="75" r="13" fill="#172BFF"/>
-  <circle cx="53" cy="20" r="12" fill="#776CFF"/><circle cx="113" cy="20" r="12" fill="#776CFF"/>
-  <circle cx="83" cy="101" r="12" fill="#5B66FF" fill-opacity=".92"/>
-  <text x="190" y="132" fill="#F7F6FF" font-family="Arial, Helvetica, sans-serif" font-size="110" font-weight="700" letter-spacing="-5">Connect</text>
-  <text x="590" y="132" fill="#F7F6FF" font-family="Arial, Helvetica, sans-serif" font-size="110" font-weight="300" letter-spacing="-5">.dev</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="166" height="175" viewBox="0 0 166 175" fill="none">
+<defs><linearGradient id="main" x1="14" y1="160" x2="155" y2="28" gradientUnits="userSpaceOnUse"><stop stop-color="#073BFF"/><stop offset=".55" stop-color="#176BFF"/><stop offset="1" stop-color="#806BFF"/></linearGradient><linearGradient id="branch" x1="86" y1="96" x2="150" y2="14" gradientUnits="userSpaceOnUse"><stop stop-color="#315BFF"/><stop offset="1" stop-color="#8A79FF"/></linearGradient></defs>
+<g stroke-linecap="round" stroke-linejoin="round"><path d="M18 75 C18 128 45 155 83 155 C121 155 148 128 148 75" stroke="url(#main)" stroke-width="13"/><path d="M83 101 C83 52 53 43 53 20 M83 101 C83 52 113 43 113 20" stroke="url(#branch)" stroke-width="11"/></g>
+<circle cx="18" cy="75" r="13" fill="#172BFF"/><circle cx="148" cy="75" r="13" fill="#172BFF"/><circle cx="53" cy="20" r="12" fill="#776CFF"/><circle cx="113" cy="20" r="12" fill="#776CFF"/><circle cx="83" cy="101" r="12" fill="#5B66FF" fill-opacity=".92"/></svg>
