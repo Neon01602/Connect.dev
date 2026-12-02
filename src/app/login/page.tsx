@@ -35,7 +35,7 @@ export default function LoginPage() {
   return (
     <main className="auth-layout">
       <section className="auth-story">
-        <Link href="/" className="landing-brand auth-brand"><span className="landing-brand-mark">c.</span><span>connect<span className="landing-brand-accent">.dev</span></span></Link>
+        <Link href="/" className="auth-brand" aria-label="Connect.dev home"><img src="https://raw.githubusercontent.com/Neon01602/Connect.dev/main/connect-dev-logo-transparent.png" alt="Connect.dev" /></Link>
         <div className="auth-story-copy"><div className="landing-eyebrow landing-eyebrow-light">WELCOME BACK</div><h1>Your network is waiting.</h1><p>Pick up where you left off. Find your next event, discover relevant people and keep meaningful connections growing.</p></div>
         <div className="auth-story-foot">Connect.dev · Meaningful connections, built around events.</div>
       </section>
