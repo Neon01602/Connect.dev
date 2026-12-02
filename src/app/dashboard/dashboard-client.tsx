@@ -23,7 +23,7 @@ type EventApiRecord = {
 
 type ProfileData = {
   displayName: string; designation: string; organisation: string; location: string;
-  about: string; avatarUrl: string; recentWorks: string[]; achievements: string[];
+  about: string; avatarUrl: string; discoverable: boolean; emailVisible: boolean; recentWorks: string[]; achievements: string[];
   skills: string[]; interests: string[]; links: { platform: string; url: string }[];
   networkOverview: { connections: number; eventsAttended: number };
 };
@@ -43,7 +43,7 @@ type NetworkConnection = { id: string; connectedAt: string; person: NetworkPerso
 type NetworkData = { mutuals: NetworkMutual[]; incomingRequests: NetworkRequest[]; outgoingRequests: NetworkRequest[]; connections: NetworkConnection[] };
 const emptyProfile: ProfileData = {
   displayName: "", designation: "", organisation: "", location: "", about: "",
-  avatarUrl: "", recentWorks: [], achievements: [], skills: [], interests: [], links: [],
+  avatarUrl: "", discoverable: true, emailVisible: false, recentWorks: [], achievements: [], skills: [], interests: [], links: [],
   networkOverview: { connections: 0, eventsAttended: 0 },
 };
 const profileToForm = (profile: ProfileData): ProfileForm => ({
@@ -105,6 +105,11 @@ export default function DashboardClient({ userName, userId }: { userName: string
   const [network, setNetwork] = useState<NetworkData>({ mutuals: [], incomingRequests: [], outgoingRequests: [], connections: [] });
   const [networkLoading, setNetworkLoading] = useState(true);
   const [networkBusy, setNetworkBusy] = useState(false);
+  const [privacyBusy,setPrivacyBusy]=useState(false);
+  const [deleteAccountOpen,setDeleteAccountOpen]=useState(false);
+  const [deletePassword,setDeletePassword]=useState("");
+  const [deleteConfirmation,setDeleteConfirmation]=useState("");
+  const [deleteBusy,setDeleteBusy]=useState(false);
 
   const mapEvent = useCallback((event: EventApiRecord): EventItem => ({
     id: event.id, name: event.name, category: event.category,
@@ -257,6 +262,37 @@ export default function DashboardClient({ userName, userId }: { userName: string
     } catch (error) {
       toast(error instanceof Error ? error.message : "Unable to join this event.");
     } finally { setEventBusy(false); }
+  };
+
+  const savePrivacy = async (discoverable:boolean) => {
+    setPrivacyBusy(true);
+    try {
+      const response=await fetch("/api/profile",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+        displayName:profile.displayName||userName,designation:profile.designation,organisation:profile.organisation,
+        location:profile.location,about:profile.about,avatarUrl:profile.avatarUrl,skills:profile.skills,
+        interests:profile.interests,recentWorks:profile.recentWorks,achievements:profile.achievements,
+        links:profile.links,discoverable,emailVisible:profile.emailVisible,
+      })});
+      const data=await response.json();if(!response.ok)throw new Error(data.error||"Unable to update privacy.");
+      setProfile(current=>({...current,discoverable}));toast("Privacy preference updated.");
+    } catch(error){toast(error instanceof Error?error.message:"Unable to update privacy.");}
+    finally{setPrivacyBusy(false);}
+  };
+
+  const deleteAccount = async () => {
+    if(deleteBusy)return;setDeleteBusy(true);
+    try{
+      const response=await fetch("/api/account",{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:deletePassword,confirmation:deleteConfirmation})});
+      const data=await response.json();if(!response.ok)throw new Error(data.error||"Unable to delete account.");
+      router.replace("/login");
+    }catch(error){toast(error instanceof Error?error.message:"Unable to delete account.");}
+    finally{setDeleteBusy(false);}
+  };
+
+  const removeConnection = async (connectionId:string) => {
+    if(!confirm("Remove this connection?"))return;
+    try{const response=await fetch("/api/connections/"+connectionId,{method:"DELETE"});const data=await response.json();if(!response.ok)throw new Error(data.error||"Unable to remove connection.");await refreshNetwork();toast("Connection removed.");}
+    catch(error){toast(error instanceof Error?error.message:"Unable to remove connection.");}
   };
 
   const sendConnectionRequest = async (receiverId: string, eventId: string) => {
@@ -436,7 +472,7 @@ export default function DashboardClient({ userName, userId }: { userName: string
             <section className="card"><div className="section-title">Sent requests</div>{network.outgoingRequests.length ? network.outgoingRequests.map(item => <div className="request-row" key={item.id}><PersonRow person={item.person} detail={"Waiting for response · " + item.event.name}/><button className="btn btn-outline" disabled={networkBusy} onClick={() => updateConnectionRequest(item.id,"WITHDRAW")}>Withdraw</button></div>) : <p className="section-note">You have no pending outgoing requests.</p>}</section>
           </div>}
           {active === "Mutual matches" && <div className="card"><div className="section-head"><div><div className="section-title">Mutual matches</div><div className="section-note">A relevance signal, not a confirmed connection. Send a request to connect.</div></div><span className="pill">{network.mutuals.length}</span></div>{network.mutuals.length ? <div className="people-grid">{network.mutuals.map(person => <article className="person-card person-card-compact" key={person.userId}><div className="person-card-top"><PersonAvatar person={person}/><div className="person-card-identity"><strong>{person.displayName}</strong><small>{person.headline || person.organisation || "Event participant"}</small></div><span className="match-score">{person.score}%</span></div><div className="match-context"><span className="match-event">{person.eventName}</span>{person.reasons.slice(0,3).map(reason=><span className="match-reason" key={reason}>{reason}</span>)}</div><button className="btn btn-primary" disabled={networkBusy} onClick={() => sendConnectionRequest(person.userId,person.eventId)}>Send request</button></article>)}</div> : <EmptyState icon={<Sparkles size={24}/>} title="No mutual matches yet" body="Add skills and interests, then join an event with other participants to discover relevant people."/>}</div>}
-          {active === "Connections" && <div className="card"><div className="section-head"><div><div className="section-title">Your connections</div><div className="section-note">Accepted connections stay in your network after an event ends.</div></div><span className="pill">{network.connections.length}</span></div>{network.connections.length ? <div className="connections-list">{network.connections.map(item => <div className="connection-row" key={item.id}><button className="connection-person-button" onClick={() => router.push("/dashboard/people/"+item.person.id)}><PersonRow person={item.person} detail={"Connected via " + item.event.name}/></button><span className="connection-date">{new Date(item.connectedAt).toLocaleDateString()}</span></div>)}</div> : <EmptyState icon={<Handshake size={24}/>} title="Your connections will appear here" body="When a recipient accepts your connection request, the connection is saved here."/>}</div>}
+          {active === "Connections" && <div className="card"><div className="section-head"><div><div className="section-title">Your connections</div><div className="section-note">Accepted connections stay in your network after an event ends.</div></div><span className="pill">{network.connections.length}</span></div>{network.connections.length ? <div className="connections-list">{network.connections.map(item => <div className="connection-row" key={item.id}><button className="connection-person-button" onClick={() => router.push("/dashboard/people/"+item.person.id)}><PersonRow person={item.person} detail={"Connected via " + item.event.name}/></button><div className="connection-controls"><span className="connection-date">{new Date(item.connectedAt).toLocaleDateString()}</span><button className="btn btn-light" onClick={() => removeConnection(item.id)}>Remove</button></div></div>)}</div> : <EmptyState icon={<Handshake size={24}/>} title="Your connections will appear here" body="When a recipient accepts your connection request, the connection is saved here."/>}</div>}
 
           {active === "My profile" && <div className="profile-layout">
             <section className="card">
@@ -457,7 +493,8 @@ export default function DashboardClient({ userName, userId }: { userName: string
           {active === "Settings" && <div className="settings-layout">
             <section className="card"><div className="section-head"><div><div className="section-title">My profile</div><p className="section-note">Edit the professional identity displayed on your Profile page.</p></div><button className="btn btn-primary" type="button" onClick={openProfileEditor}><Users size={14}/> Edit profile</button></div><div className="settings-row"><div><strong>{profile.displayName || userName}</strong><p>{profile.designation || "No designation added"}</p></div><span className="pill">Universal profile</span></div></section>
             <section className="card"><div className="section-title">Account & security</div><p className="section-note">Manage the account you use across all Connect.dev events.</p><div className="settings-row"><div><strong>Signed in as</strong><p>{userName}</p></div><span className="pill">Personal account</span></div><div className="settings-row"><div><strong>Password & email</strong><p>Update credentials and verification status.</p></div><span className="section-note">Account controls coming next</span></div></section>
-            <section className="card"><div className="section-title">Privacy & visibility</div><p className="section-note">Your email and private information are not shown to other participants by default.</p><div className="settings-row"><div><strong>Profile discoverability</strong><p>Control whether other event participants can discover your profile.</p></div><span className="section-note">Default settings</span></div><div className="settings-row"><div><strong>Profile field visibility</strong><p>Choose which profile details and links are visible.</p></div><span className="section-note">Controls coming next</span></div></section>
+            <section className="card"><div className="section-title">Privacy & visibility</div><p className="section-note">Your email and private information are not shown to other participants by default.</p><div className="settings-row"><div><strong>Profile discoverability</strong><p>Allow active participants in your events to find your profile and receive recommendations.</p></div><label className="privacy-toggle"><input type="checkbox" checked={profile.discoverable} disabled={privacyBusy} onChange={event=>savePrivacy(event.target.checked)}/><span>{profile.discoverable?"Discoverable":"Hidden"}</span></label></div><div className="settings-row"><div><strong>Email visibility</strong><p>Your email remains private and is never shown on participant profiles in this release.</p></div><span className="section-note">Private by default</span></div></section>
+            <section className="card settings-danger"><div><div className="section-title">Delete account</div><p className="section-note">Deactivate your account and anonymise your universal profile. Your created event records remain for event history.</p></div><button className="btn btn-danger" onClick={()=>setDeleteAccountOpen(true)}>Delete account</button></section>
             <section className="card settings-danger"><div><div className="section-title">Session</div><p className="section-note">End your current Connect.dev session on this device.</p></div><button className="btn btn-danger" onClick={handleLogout} disabled={loggingOut}><LogOut size={14}/>{loggingOut ? "Logging out…" : "Log out"}</button></section>
           </div>}
         </div>
@@ -473,6 +510,7 @@ export default function DashboardClient({ userName, userId }: { userName: string
       </nav>
       {mobileMore && <div className="mobile-more-backdrop" onClick={() => setMobileMore(false)}><div className="mobile-more-sheet" onClick={event => event.stopPropagation()}><div className="mobile-sheet-heading"><strong>More sections</strong><button className="icon-button" onClick={() => setMobileMore(false)}><X size={16}/></button></div>{navigation.filter(item => !primaryMobile.includes(item.label)).map(({label,icon:Icon}) => <button key={label} className="mobile-more-link" onClick={() => selectSection(label)}><Icon size={17}/>{label}<ChevronRight size={15}/></button>)}<button className="mobile-more-link" onClick={() => openGuide(active)}><HelpCircle size={17}/>Guided tour & help<ChevronRight size={15}/></button></div></div>}
 
+      {deleteAccountOpen && <Modal title="Delete your account" subtitle="This action cannot be undone. Your profile will be anonymised, sessions revoked and active participations ended." close={()=>setDeleteAccountOpen(false)}><form onSubmit={event=>{event.preventDefault();deleteAccount();}}><Field label="Current password"><input className="input" type="password" required value={deletePassword} onChange={event=>setDeletePassword(event.target.value)}/></Field><Field label={'Type DELETE to confirm'}><input className="input" required value={deleteConfirmation} onChange={event=>setDeleteConfirmation(event.target.value)}/></Field><div className="modal-actions"><button type="button" className="btn btn-outline" onClick={()=>setDeleteAccountOpen(false)}>Cancel</button><button type="submit" className="btn btn-danger" disabled={deleteBusy||deleteConfirmation!=="DELETE"}>{deleteBusy?"Deleting…":"Permanently delete account"}</button></div></form></Modal>}
       {profileEditorOpen && <Modal title="Edit profile" subtitle="These details form your universal Connect.dev identity and are separate from event questionnaires." close={() => setProfileEditorOpen(false)}><form onSubmit={saveProfile}>
         <Field label="Display name *"><input className="input" required minLength={2} maxLength={80} value={profileForm.displayName} onChange={event => setProfileForm(form => ({...form,displayName:event.target.value}))}/></Field>
         <Field label="Designation"><input className="input" maxLength={120} value={profileForm.designation} onChange={event => setProfileForm(form => ({...form,designation:event.target.value}))} placeholder="e.g. Cloud Engineer / Student"/></Field>
