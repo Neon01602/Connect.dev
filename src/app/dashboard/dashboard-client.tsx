@@ -420,7 +420,7 @@ export default function DashboardClient({ userName, userId }: { userName: string
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <a className="brand dashboard-wordmark" href="/dashboard" aria-label="Connect.dev dashboard">Connect<span>.dev</span></a>
+        <a className="dashboard-sidebar-logo-link" href="/dashboard" aria-label="Connect.dev dashboard"><img className="dashboard-sidebar-logo" src="/connect-dev-logo.svg" alt="Connect.dev logo"/></a>
         {["OVERVIEW", "YOUR NETWORK", "ACCOUNT"].map(group => (
           <div key={group}>
             <div className="nav-label">{group}</div>
@@ -439,7 +439,7 @@ export default function DashboardClient({ userName, userId }: { userName: string
 
       <main className="main-area">
         <header className="topbar">
-          <div className="mobile-brand dashboard-wordmark" aria-label="Connect.dev">Connect<span>.dev</span></div>
+          
           <div className="search"><Search size={15} className="search-icon"/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search your events..."/></div>
           <div className="top-actions">
             <button className="icon-button help-icon" aria-label="Open guided tour" onClick={() => openGuide()}><HelpCircle size={17}/></button>\n            <button className="icon-button mobile-menu-button" aria-label="Open more sections" aria-expanded={mobileMore} onClick={() => setMobileMore(value => !value)}><Menu size={17}/></button>
