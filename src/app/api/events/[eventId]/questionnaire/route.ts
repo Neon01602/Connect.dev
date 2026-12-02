@@ -41,7 +41,7 @@ export async function PUT(request:Request,context:{params:Promise<{eventId:strin
      ...q.options.map((label,optionIndex)=>({label,sortOrder:optionIndex})),
      ...(q.allowOther?[{label:"Other",isOther:true,sortOrder:q.options.length}]:[]),
     ]},
-   }))},include:{questions:{include:{options:true}}}});
+   }))}},include:{questions:{include:{options:true}}}});
    return questionnaire;
   });
   return NextResponse.json({questionnaire:result},{status:201});
