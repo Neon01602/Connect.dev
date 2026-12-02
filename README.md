@@ -107,5 +107,5 @@ Add email verification and password reset, CSRF/origin protections, rate limitin
 - Consolidated FRS v2.1: [`docs/CONNECT_DEV_FRS_V2_1.md`](docs/CONNECT_DEV_FRS_V2_1.md)
 - Page-by-page implementation audit and remaining gaps: [`docs/FRS_PAGE_IMPLEMENTATION_AUDIT.md`](docs/FRS_PAGE_IMPLEMENTATION_AUDIT.md)
 - Settings now includes a Logout action wired to the existing session endpoint.
-- QR utilities include browser camera scanning (where `BarcodeDetector` is supported), manual-code fallback, QR generation from an event code, and PNG download. Event publishing/code issuance and server-side join validation remain unfinished; see the audit.
+- QR utilities include ZXing-based browser camera scanning, manual-code fallback, QR generation from an event code, and PNG download. Event publishing/code issuance and server-side join validation remain unfinished; see the audit.
 - Install the updated dependencies with `npm install` before running the app.
