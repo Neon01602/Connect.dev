@@ -1,42 +1,229 @@
 "use client";
-import {useMemo,useState} from "react";
-import {Activity,ArrowRight,Bell,CalendarDays,Check,Compass,ContactRound,Handshake,LayoutDashboard,MapPin,Plus,Search,Send,Settings,Sparkles,Ticket,Users,X} from "lucide-react";
-type EventItem={id:string;name:string;category:string;date:string;place:string;people:number;color:string;description:string;status:string};
-type Person={id:number;name:string;role:string;initials:string;score:number;color:string;reason:string};
-const initialEvents:EventItem[]=[
-{id:"e1",name:"Future of AI Summit",category:"Technology",date:"Dec 12, 2026",place:"Lucknow, India",people:248,color:"linear-gradient(120deg,#7162ed,#9c8dfb)",description:"A gathering of builders, researchers and founders exploring applied AI.",status:"LIVE"},
-{id:"e2",name:"Build for Impact 2026",category:"Community",date:"Dec 18, 2026",place:"Online event",people:126,color:"linear-gradient(120deg,#087f91,#47c2b6)",description:"Connect with people building technology for meaningful social impact.",status:"OPEN"},
-{id:"e3",name:"Cloud & Data Connect",category:"Engineering",date:"Jan 08, 2027",place:"New Delhi, India",people:92,color:"linear-gradient(120deg,#d8794d,#f2b36d)",description:"An event for cloud engineers, data practitioners and platform teams.",status:"OPEN"}];
-const people:Person[]=[
-{id:1,name:"Aarav Mehta",role:"AI Research Engineer · Neural Labs",initials:"AM",score:96,color:"#e8e5ff",reason:"Shared AI research interests and complementary ML skills"},
-{id:2,name:"Sana Khan",role:"Product Designer · Independent",initials:"SK",score:91,color:"#ffe9e1",reason:"Shared interest in building products and finding collaborators"},
-{id:3,name:"Rohan Kapoor",role:"Cloud Architect · TechNova",initials:"RK",score:88,color:"#e0f4ed",reason:"Overlap in cloud infrastructure and mentoring goals"}];
-const groups=[{label:"OVERVIEW",items:[["Home",LayoutDashboard],["Events",CalendarDays],["Discover people",Compass]]},{label:"YOUR NETWORK",items:[["Connection requests",ContactRound],["Mutual matches",Sparkles],["Connections",Handshake]]},{label:"ACCOUNT",items:[["My profile",Users],["Settings",Settings]]}] as const;
-export default function DashboardClient({userName}:{userName:string}){
-const initials=userName.split(/\s+/).map(part=>part[0]).slice(0,2).join("").toUpperCase()||"U";
-const [active,setActive]=useState("Home"),[events,setEvents]=useState(initialEvents),[create,setCreate]=useState(false),[join,setJoin]=useState(false),[query,setQuery]=useState(""),[notice,setNotice]=useState(""),[requests,setRequests]=useState([people[0],people[1]]),[connections,setConnections]=useState([people[2]]),[dismissed,setDismissed]=useState<number[]>([]);
-const [name,setName]=useState(""),[description,setDescription]=useState(""),[date,setDate]=useState(""),[place,setPlace]=useState(""),[code,setCode]=useState("");
-const filtered=useMemo(()=>events.filter(e=>e.name.toLowerCase().includes(query.toLowerCase())||e.category.toLowerCase().includes(query.toLowerCase())),[events,query]);
-const toast=(s:string)=>{setNotice(s);window.setTimeout(()=>setNotice(""),2600)};
-const createEvent=(e:React.FormEvent)=>{e.preventDefault();if(!name.trim())return;setEvents([{id:crypto.randomUUID(),name,category:"Community",date:date||"To be announced",place:place||"To be announced",people:0,color:"linear-gradient(120deg,#6657df,#a99eff)",description,status:"DRAFT"},...events]);setCreate(false);setActive("Events");setName("");setDescription("");setDate("");setPlace("");toast("Event draft created. Add a questionnaire before publishing.");};
-const accept=(p:Person)=>{setRequests(requests.filter(x=>x.id!==p.id));setConnections([p,...connections]);toast("Connection established with "+p.name);};
-return <div className="app-shell"><aside className="sidebar"><div className="brand"><span className="brand-mark">c.</span> connect<span style={{color:"#7668f2"}}>.dev</span></div>{groups.map(g=><div key={g.label}><div className="nav-label">{g.label}</div>{g.items.map(([label,Icon])=><button key={label} className={"nav-link "+(active===label?"active":"")} onClick={()=>setActive(label)}><Icon size={17}/>{label}{label==="Connection requests"&&requests.length>0&&<span style={{marginLeft:"auto",background:"#6d5ef5",color:"#fff",borderRadius:20,padding:"2px 6px",fontSize:9}}>{requests.length}</span>}</button>)}</div>)}<div className="sidebar-bottom"><button className="nav-link" onClick={()=>toast("Help centre coming soon.")}>Help & support</button><div style={{display:"flex",alignItems:"center",gap:10,padding:"13px 10px"}}><div className="avatar">{initials}</div><div><div style={{fontSize:11,fontWeight:800}}>{userName}</div><div style={{fontSize:9,color:"#999"}}>Personal account</div></div></div></div></aside>
-<main className="main-area"><header className="topbar"><div className="search"><Search size={15} className="search-icon"/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search events and people..."/></div><div className="top-actions"><button className="icon-button" onClick={()=>toast("You're all caught up.")}><Bell size={16}/></button><div className="avatar">{initials}</div></div></header>
-<div className="page"><div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-end",gap:15,flexWrap:"wrap"}}><div><div className="eyebrow">WEDNESDAY · DECEMBER 02, 2026</div><h1 className="page-title">{active==="Home"?"Your network, in one place":active}</h1><p className="page-subtitle">Discover people, find your next event and grow meaningful connections.</p></div>{active==="Events"&&<button className="btn btn-primary" onClick={()=>setCreate(true)}><Plus size={15}/> Create event</button>}</div>
-{active==="Home"&&<><div className="grid-stats">{[["Events joined","04","Across your communities",CalendarDays],["People discovered","128","Profiles explored",Users],["Mutual matches","12","Shared goals",Sparkles],["Connections","36","Your growing network",Handshake]].map(([label,value,note,Icon])=><div className="card" key={String(label)}><div style={{display:"flex",justifyContent:"space-between"}}><span className="stat-label">{label}</span><span className="stat-icon"><Icon size={16}/></span></div><div className="stat-value">{value}</div><div className="stat-note">{note}</div></div>)}</div><div className="two-col"><section><div className="section-head" style={{marginTop:0}}><div><div className="section-title">Your upcoming events</div><div className="section-note">Places where your next connection could happen</div></div><button className="btn btn-light" onClick={()=>setActive("Events")}>View all <ArrowRight size={13}/></button></div><div className="event-grid" style={{gridTemplateColumns:"repeat(2,minmax(0,1fr))"}}>{events.slice(0,2).map(e=><EventCard key={e.id} event={e} onOpen={()=>setActive("Events")}/>)}</div></section><section className="card"><div className="section-title">People to meet</div><div className="section-note">Suggested from your interests and goals</div>{people.map(p=><PersonRow key={p.id} person={p} action={<button className="btn btn-light" onClick={()=>toast("Profile preview: "+p.name)}>View</button>}/>)}</section></div><div className="section-head"><div><div className="section-title">Find your next event</div><div className="section-note">Join a community and start meeting people</div></div><button className="btn btn-outline" onClick={()=>setJoin(true)}><Ticket size={14}/> Join with code</button></div><div className="card" style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:20,background:"linear-gradient(110deg,#211d48,#4e43a4)",color:"white"}}><div><div style={{fontSize:17,fontWeight:800}}>Make every event count.</div><p style={{fontSize:11,color:"#d1cdfb"}}>Find the right people, not just more people.</p></div><button className="btn" style={{background:"#fff",color:"#5145b2"}} onClick={()=>setActive("Discover people")}>Explore people <ArrowRight size={14}/></button></div></>}
-{active==="Events"&&<><div className="section-head"><div><div className="section-title">Recently joined & discoverable</div><div className="section-note">Your event spaces and upcoming opportunities</div></div><button className="btn btn-outline" onClick={()=>setJoin(true)}><Ticket size={14}/> Join event</button></div><div className="event-grid">{filtered.map(e=><EventCard key={e.id} event={e} onOpen={()=>toast("Event workspace: "+e.name)}/>)}</div>{filtered.length===0&&<div className="card empty"><strong>No events found</strong>Try another search or create a new event.</div>}</>}
-{active==="Discover people"&&<div className="card"><div className="section-title">Recommended for you</div><div className="section-note">Illustrative recommendations based on shared goals and interests</div>{people.map(p=><PersonRow key={p.id} person={p} action={<button className="btn btn-primary" onClick={()=>toast("Connection request flow for "+p.name)}>Connect <Send size={12}/></button>}/>)}</div>}
-{active==="Connection requests"&&<><div className="section-head"><div><div className="section-title">Received requests</div><div className="section-note">Accepting creates a connection. Dismissing only hides the request.</div></div></div><div className="card">{requests.filter(p=>!dismissed.includes(p.id)).map(p=><PersonRow key={p.id} person={p} action={<div style={{display:"flex",gap:6}}><button className="btn btn-primary" onClick={()=>accept(p)}><Check size={13}/> Accept</button><button className="btn btn-outline" onClick={()=>setDismissed([...dismissed,p.id])}>Dismiss</button></div>}/>) }{requests.length===0&&<div className="empty"><strong>You're all caught up</strong>New requests will appear here.</div>}</div></>}
-{active==="Mutual matches"&&<div className="card"><p className="section-note">A mutual match is a recommendation signal, not an established connection.</p>{people.slice(0,2).map(p=><PersonRow key={p.id} person={p} action={<span className="pill">{p.score}% MATCH</span>}/>)}</div>}
-{active==="Connections"&&<div className="card">{connections.map(p=><PersonRow key={p.id} person={p} action={<span className="pill">CONNECTED</span>}/>)}</div>}
-{active==="My profile"&&<div className="two-col"><div className="card"><div className="person-row"><div className="avatar" style={{width:60,height:60}}>{initials}</div><div><div className="section-title">{userName}</div><div className="person-detail">Cloud & AI Builder · Lucknow, India</div></div></div><div className="field"><label>Display name</label><input className="input" defaultValue={userName}/></div><div className="field"><label>Professional headline</label><input className="input" defaultValue="Cloud & AI Builder"/></div><div className="field"><label>About</label><textarea className="input" defaultValue="Building practical AI and cloud solutions. Interested in meaningful collaborations."/></div><button className="btn btn-primary" onClick={()=>toast("Profile editor preview. Persistence will be connected to the API.")}>Save profile</button></div><div className="card"><div className="section-title">Your interests</div><div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:15}}>{["Cloud computing","Artificial intelligence","Startups","Product building","Research","Data engineering"].map(t=><span className="pill" key={t}>{t}</span>)}</div><div className="section-head"><div className="section-title">Profile visibility</div></div><p className="section-note">Your universal profile is reused across events. Questionnaire answers and networking intentions remain event-specific.</p></div></div>}
-{active==="Settings"&&<div className="card"><div className="section-title">Account settings</div><p className="section-note">Manage your account, privacy and notifications.</p>{["Account information","Profile visibility","Notification preferences","Security & sessions"].map(x=><div className="person-row" key={x}><div className="person-name">{x}</div><ArrowRight size={14} style={{marginLeft:"auto",color:"#aaa"}}/></div>)}</div>}
-</div></main>
-{create&&<Modal title="Create an event" subtitle="Start with the essentials. Add branding, agenda, questionnaire and matching rules in the event workspace." close={()=>setCreate(false)}><form onSubmit={createEvent}><Field label="Event name *"><input className="input" required value={name} onChange={e=>setName(e.target.value)} placeholder="Future of AI Summit"/></Field><Field label="Description"><textarea className="input" value={description} onChange={e=>setDescription(e.target.value)} placeholder="What is this event about?"/></Field><Field label="Start date"><input className="input" type="date" value={date} onChange={e=>setDate(e.target.value)}/></Field><Field label="Venue / location"><input className="input" value={place} onChange={e=>setPlace(e.target.value)} placeholder="City, venue or online"/></Field><div style={{display:"flex",justifyContent:"flex-end",gap:8}}><button type="button" className="btn btn-outline" onClick={()=>setCreate(false)}>Cancel</button><button className="btn btn-primary" type="submit">Save draft <ArrowRight size={13}/></button></div></form></Modal>}
-{join&&<Modal title="Join an event" subtitle="Enter the unique event code shared by the event creator, or scan the event QR code." close={()=>setJoin(false)}><form onSubmit={e=>{e.preventDefault();setJoin(false);toast("Code submitted. Event validation API is the next integration step.");}}><Field label="Event code"><input className="input" value={code} onChange={e=>setCode(e.target.value.toUpperCase())} placeholder="CONNECT26"/></Field><button className="btn btn-primary" type="submit">Continue <ArrowRight size={13}/></button></form></Modal>}
-{notice&&<div style={{position:"fixed",bottom:24,right:24,zIndex:30,background:"#211d48",color:"#fff",padding:"13px 17px",borderRadius:11,fontSize:12,boxShadow:"0 12px 30px #15132b30"}}>{notice}</div>}
-</div>}
-function EventCard({event,onOpen}:{event:EventItem;onOpen:()=>void}){return <article className="card"><div className="event-cover" style={{background:event.color}}><span className="event-tag">{event.category} · {event.status}</span><strong>{event.name}</strong></div><p style={{fontSize:11,color:"#77778b",lineHeight:1.6,minHeight:35}}>{event.description}</p><div className="event-meta"><span><CalendarDays size={12}/>{event.date}</span><span><MapPin size={12}/>{event.place}</span></div><div className="event-footer"><span style={{fontSize:10,color:"#888"}}><Users size={12}/> {event.people} participants</span><button className="btn btn-light" onClick={onOpen}>Open <ArrowRight size={12}/></button></div></article>}
-function PersonRow({person,action}:{person:Person;action:React.ReactNode}){return <div className="person-row"><div className="person-avatar" style={{background:person.color,color:"#555"}}>{person.initials}</div><div style={{minWidth:0,flex:1}}><div className="person-name">{person.name}</div><div className="person-detail">{person.role}</div><div style={{fontSize:9,color:"#8c80e9",marginTop:5}}>{person.reason}</div></div>{action}</div>}
-function Field({label,children}:{label:string;children:React.ReactNode}){return <div className="field"><label>{label}</label>{children}</div>}
-function Modal({title,subtitle,close,children}:{title:string;subtitle:string;close:()=>void;children:React.ReactNode}){return <div onMouseDown={e=>{if(e.target===e.currentTarget)close()}} style={{position:"fixed",inset:0,background:"#15132b88",zIndex:20,display:"grid",placeItems:"center",padding:16}}><div className="card" style={{width:"min(100%,490px)",padding:25,boxShadow:"0 25px 80px #17152b30"}}><div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start"}}><div><div className="section-title" style={{fontSize:19}}>{title}</div><p className="section-note" style={{lineHeight:1.6,margin:"7px 0 20px"}}>{subtitle}</p></div><button className="icon-button" onClick={close}><X size={15}/></button></div>{children}</div></div>}
+
+import { useEffect, useMemo, useState } from "react";
+import {
+  ArrowRight, Bell, CalendarDays, Check, ChevronLeft, ChevronRight, Compass,
+  ContactRound, Handshake, HelpCircle, LayoutDashboard, MapPin, Menu, Plus,
+  Search, Send, Settings, Sparkles, Ticket, Users, X
+} from "lucide-react";
+
+type EventItem = {
+  id: string; name: string; category: string; date: string; place: string;
+  people: number; color: string; description: string; status: string;
+};
+
+const navigation = [
+  { label: "Home", icon: LayoutDashboard, group: "OVERVIEW" },
+  { label: "Events", icon: CalendarDays, group: "OVERVIEW" },
+  { label: "Discover people", icon: Compass, group: "OVERVIEW" },
+  { label: "Connection requests", icon: ContactRound, group: "YOUR NETWORK" },
+  { label: "Mutual matches", icon: Sparkles, group: "YOUR NETWORK" },
+  { label: "Connections", icon: Handshake, group: "YOUR NETWORK" },
+  { label: "My profile", icon: Users, group: "ACCOUNT" },
+  { label: "Settings", icon: Settings, group: "ACCOUNT" },
+];
+
+const guideSteps = [
+  { section: "Home", title: "Welcome to your Connect.dev workspace", body: "This is your personal starting point. Your account is intentionally empty: we do not add sample events, people, matches or connections. Your activity will appear here as you use the platform.", action: "Start exploring" },
+  { section: "Events", title: "Events are where networking begins", body: "Open Events to see events you have joined and events available to discover. Use Create event to organise an event, or Join event to enter an event code shared with you.", action: "Show me Events" },
+  { section: "Discover people", title: "Discover people through shared context", body: "After joining an event and completing its questionnaire and networking intentions, recommendations can help you find relevant participants. A new account has no recommendations yet.", action: "Show me Discover people" },
+  { section: "Connection requests", title: "You stay in control of connections", body: "When someone sends you a connection request, it appears here. Accepting establishes a connection; declining or dismissing a notification are different actions.", action: "Show me requests" },
+  { section: "Mutual matches", title: "A match is a signal, not a connection", body: "Mutual matches indicate that two participants may be relevant to each other. You still need to send and accept a connection request before becoming connected.", action: "Show me matches" },
+  { section: "Connections", title: "Your accepted connections stay with you", body: "This is your ongoing network. Connections can remain available after the event where you first met has ended.", action: "Show me Connections" },
+  { section: "My profile", title: "Your profile is universal", body: "Your name and professional details belong to your account. Event questionnaire answers and networking intentions are kept separately for each event and do not overwrite your profile.", action: "Show me My profile" },
+  { section: "Settings", title: "Manage your account", body: "Settings is the place for account, privacy, notification and security preferences as those controls become available.", action: "Show me Settings" },
+];
+
+export default function DashboardClient({ userName, userId }: { userName: string; userId: string }) {
+  const initials = userName.split(/\\s+/).map(part => part[0]).slice(0, 2).join("").toUpperCase() || "U";
+  const [active, setActive] = useState("Home");
+  const [events, setEvents] = useState<EventItem[]>([]);
+  const [create, setCreate] = useState(false);
+  const [join, setJoin] = useState(false);
+  const [mobileMore, setMobileMore] = useState(false);
+  const [query, setQuery] = useState("");
+  const [notice, setNotice] = useState("");
+  const [tourOpen, setTourOpen] = useState(false);
+  const [tourIndex, setTourIndex] = useState(0);
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [date, setDate] = useState("");
+  const [place, setPlace] = useState("");
+  const [code, setCode] = useState("");
+
+  useEffect(() => {
+    const key = "connectdev-guide-seen-" + userId;
+    if (!window.localStorage.getItem(key)) setTourOpen(true);
+  }, [userId]);
+
+  const filtered = useMemo(
+    () => events.filter(event => event.name.toLowerCase().includes(query.toLowerCase()) || event.category.toLowerCase().includes(query.toLowerCase())),
+    [events, query]
+  );
+
+  const toast = (message: string) => {
+    setNotice(message);
+    window.setTimeout(() => setNotice(""), 3000);
+  };
+
+  const openGuide = (section = active) => {
+    const index = guideSteps.findIndex(step => step.section === section);
+    setTourIndex(index < 0 ? 0 : index);
+    setTourOpen(true);
+    setMobileMore(false);
+  };
+
+  const finishGuide = () => {
+    window.localStorage.setItem("connectdev-guide-seen-" + userId, "true");
+    setTourOpen(false);
+  };
+
+  const nextGuideStep = () => {
+    const next = tourIndex + 1;
+    if (next >= guideSteps.length) {
+      finishGuide();
+      return;
+    }
+    setTourIndex(next);
+    setActive(guideSteps[next].section);
+  };
+
+  const createEvent = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!name.trim()) return;
+    setEvents(current => [{
+      id: crypto.randomUUID(), name: name.trim(), category: "Community",
+      date: date || "To be announced", place: place || "To be announced",
+      people: 0, color: "linear-gradient(120deg,#6657df,#a99eff)",
+      description: description.trim(), status: "DRAFT"
+    }, ...current]);
+    setCreate(false);
+    setActive("Events");
+    setName(""); setDescription(""); setDate(""); setPlace("");
+    toast("Draft preview added for this session. Saving events to your account is the next backend integration.");
+  };
+
+  const selectSection = (section: string) => {
+    setActive(section);
+    setMobileMore(false);
+  };
+
+  const primaryMobile = ["Home", "Events", "Discover people", "My profile"];
+  const activeGuide = guideSteps[tourIndex];
+
+  return (
+    <div className="app-shell">
+      <aside className="sidebar">
+        <a className="brand" href="/dashboard"><span className="brand-mark">c.</span> connect<span style={{ color: "#7668f2" }}>.dev</span></a>
+        {["OVERVIEW", "YOUR NETWORK", "ACCOUNT"].map(group => (
+          <div key={group}>
+            <div className="nav-label">{group}</div>
+            {navigation.filter(item => item.group === group).map(({ label, icon: Icon }) => (
+              <button key={label} className={"nav-link " + (active === label ? "active" : "")} onClick={() => selectSection(label)}>
+                <Icon size={17} />{label}
+              </button>
+            ))}
+          </div>
+        ))}
+        <div className="sidebar-bottom">
+          <button className="nav-link" onClick={() => openGuide("Home")}><HelpCircle size={17}/> Guided tour & help</button>
+          <div className="account-mini"><div className="avatar">{initials}</div><div><div className="account-mini-name">{userName}</div><div className="account-mini-type">Personal account</div></div></div>
+        </div>
+      </aside>
+
+      <main className="main-area">
+        <header className="topbar">
+          <div className="mobile-brand"><span className="brand-mark">c.</span><strong>connect<span>.dev</span></strong></div>
+          <div className="search"><Search size={15} className="search-icon"/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search your events..."/></div>
+          <div className="top-actions">
+            <button className="icon-button help-icon" aria-label="Open guided tour" onClick={() => openGuide()}><HelpCircle size={17}/></button>
+            <button className="icon-button" aria-label="Notifications" onClick={() => toast("You have no new notifications.")}><Bell size={16}/></button>
+            <div className="avatar">{initials}</div>
+          </div>
+        </header>
+
+        <div className="page">
+          <div className="page-heading-row">
+            <div><div className="eyebrow">YOUR PERSONAL WORKSPACE</div><h1 className="page-title">{active === "Home" ? "Welcome, " + userName.split(" ")[0] : active}</h1><p className="page-subtitle">{active === "Home" ? "Your network starts with the people and events you choose." : sectionSubtitle(active)}</p></div>
+            <button className="btn btn-outline guide-page-button" onClick={() => openGuide(active)}><HelpCircle size={14}/> How this works</button>
+          </div>
+
+          {active === "Home" && (
+            <>
+              <section className="welcome-card">
+                <div className="welcome-copy"><div className="welcome-kicker">A FRESH START</div><h2>Your space. Your people. Your connections.</h2><p>There is nothing pre-filled here. Join an event or create one to start building your network at your own pace.</p><div className="welcome-actions"><button className="btn btn-primary" onClick={() => setActive("Events")}><CalendarDays size={14}/> Explore events</button><button className="btn btn-white" onClick={() => setJoin(true)}><Ticket size={14}/> Join with code</button></div></div>
+                <div className="welcome-art"><div className="welcome-orbit orbit-one"/><div className="welcome-orbit orbit-two"/><div className="welcome-center"><Users size={31}/></div><span className="welcome-dot dot-one"/><span className="welcome-dot dot-two"/><span className="welcome-dot dot-three"/></div>
+              </section>
+              <div className="home-columns">
+                <section className="card"><div className="section-head section-head-tight"><div><div className="section-title">Your events</div><div className="section-note">Events you create or join will appear here.</div></div><button className="btn btn-light" onClick={() => setActive("Events")}>View events <ArrowRight size={13}/></button></div><EmptyState icon={<CalendarDays size={22}/>} title="No events yet" body="Create your first event or join one using an event code." action={<><button className="btn btn-primary" onClick={() => setCreate(true)}><Plus size={13}/> Create event</button><button className="btn btn-outline" onClick={() => setJoin(true)}><Ticket size={13}/> Join event</button></>}/></section>
+                <section className="card"><div className="section-title">Your network</div><div className="section-note">People you connect with will be listed here.</div><EmptyState icon={<Handshake size={22}/>} title="Your network is waiting" body="Join an event, discover relevant participants and send a connection request."/></section>
+              </div>
+              <div className="guide-nudge"><div className="guide-nudge-icon"><HelpCircle size={18}/></div><div><strong>New to Connect.dev?</strong><p>Take a short guided tour to learn what each section does and where to start.</p></div><button className="btn btn-light" onClick={() => openGuide("Home")}>Start guide <ArrowRight size={13}/></button></div>
+            </>
+          )}
+
+          {active === "Events" && (
+            <>
+              <div className="section-head events-toolbar"><div><div className="section-title">Your events</div><div className="section-note">Events you have created or joined. Your event activity starts empty.</div></div><div className="toolbar-actions"><button className="btn btn-outline" onClick={() => setJoin(true)}><Ticket size={14}/> Join event</button><button className="btn btn-primary" onClick={() => setCreate(true)}><Plus size={14}/> Create event</button></div></div>
+              {filtered.length ? <div className="event-grid">{filtered.map(event => <EventCard key={event.id} event={event} onOpen={() => toast("The event workspace will open when event persistence and event details are connected.")}/>)}</div> : <div className="card"><EmptyState icon={<CalendarDays size={24}/>} title={query ? "No matching events" : "No events to show yet"} body={query ? "Try a different search term." : "When you create an event or join one with an event code, it will appear here. Nothing is added automatically."} action={<><button className="btn btn-primary" onClick={() => setCreate(true)}><Plus size={13}/> Create your first event</button><button className="btn btn-outline" onClick={() => setJoin(true)}><Ticket size={13}/> Join with code</button></>}/></div>}
+            </>
+          )}
+
+          {active === "Discover people" && <div className="card"><EmptyState icon={<Compass size={24}/>} title="No recommendations yet" body="Discover people becomes useful after you join an event and complete its questionnaire and networking intentions. Recommendations will be based on that event context." action={<button className="btn btn-primary" onClick={() => setActive("Events")}>Find an event <ArrowRight size={13}/></button>}/></div>}
+          {active === "Connection requests" && <div className="card"><EmptyState icon={<ContactRound size={24}/>} title="No connection requests" body="Requests you receive from other participants will appear here. You decide whether to accept or decline each one."/></div>}
+          {active === "Mutual matches" && <div className="card"><EmptyState icon={<Sparkles size={24}/>} title="No mutual matches yet" body="Mutual matches are relevance signals from shared event participation, not confirmed connections. Join an event to get started."/></div>}
+          {active === "Connections" && <div className="card"><EmptyState icon={<Handshake size={24}/>} title="Your connections will appear here" body="When you send a connection request and the other person accepts it, your connection will be listed here."/></div>}
+
+          {active === "My profile" && <div className="profile-layout"><section className="card"><div className="profile-header"><div className="avatar profile-avatar">{initials}</div><div><div className="section-title">{userName}</div><div className="section-note">Your universal Connect.dev profile</div></div></div><div className="field"><label>Display name</label><input className="input" value={userName} readOnly/></div><div className="field"><label>Professional headline</label><input className="input" placeholder="Add a professional headline" disabled/></div><div className="field"><label>Organisation</label><input className="input" placeholder="Add your organisation" disabled/></div><div className="field"><label>Location</label><input className="input" placeholder="Add your location" disabled/></div><div className="field"><label>About</label><textarea className="input" placeholder="Tell people a little about yourself" disabled/></div><p className="profile-coming-soon">Profile editing will be enabled when profile update APIs are connected.</p></section><section className="card"><div className="section-title">Your interests</div><p className="section-note">No interests added yet.</p><div className="profile-empty-note">Your universal profile starts with only the name you provided during registration. Event-specific questionnaire answers stay separate.</div></section></div>}
+          {active === "Settings" && <div className="card"><EmptyState icon={<Settings size={24}/>} title="Your settings" body="Account, privacy, notification and security controls will be available here as they are implemented. Your account is using its default settings for now."/></div>}
+        </div>
+      </main>
+
+      <nav className="mobile-nav" aria-label="Mobile navigation">
+        {primaryMobile.map(label => {
+          const item = navigation.find(nav => nav.label === label)!;
+          const Icon = item.icon;
+          return <button key={label} className={active === label ? "mobile-nav-item active" : "mobile-nav-item"} onClick={() => selectSection(label)}><Icon size={19}/><span>{label === "Discover people" ? "Discover" : label === "My profile" ? "Profile" : label}</span></button>;
+        })}
+        <button className={mobileMore ? "mobile-nav-item active" : "mobile-nav-item"} onClick={() => setMobileMore(value => !value)}><Menu size={19}/><span>More</span></button>
+      </nav>
+      {mobileMore && <div className="mobile-more-backdrop" onClick={() => setMobileMore(false)}><div className="mobile-more-sheet" onClick={event => event.stopPropagation()}><div className="mobile-sheet-heading"><strong>More sections</strong><button className="icon-button" onClick={() => setMobileMore(false)}><X size={16}/></button></div>{navigation.filter(item => !primaryMobile.includes(item.label)).map(({label,icon:Icon}) => <button key={label} className="mobile-more-link" onClick={() => selectSection(label)}><Icon size={17}/>{label}<ChevronRight size={15}/></button>)}<button className="mobile-more-link" onClick={() => openGuide(active)}><HelpCircle size={17}/>Guided tour & help<ChevronRight size={15}/></button></div></div>}
+
+      {create && <Modal title="Create an event" subtitle="Start with the basics. You can add branding, agenda, questionnaire and matching preferences as the event builder is completed." close={() => setCreate(false)}><form onSubmit={createEvent}><Field label="Event name *"><input className="input" required value={name} onChange={event => setName(event.target.value)} placeholder="Name your event"/></Field><Field label="Description"><textarea className="input" value={description} onChange={event => setDescription(event.target.value)} placeholder="What is this event about?"/></Field><Field label="Start date"><input className="input" type="date" value={date} onChange={event => setDate(event.target.value)}/></Field><Field label="Venue / location"><input className="input" value={place} onChange={event => setPlace(event.target.value)} placeholder="City, venue or online"/></Field><div className="modal-actions"><button type="button" className="btn btn-outline" onClick={() => setCreate(false)}>Cancel</button><button className="btn btn-primary" type="submit">Preview draft <ArrowRight size={13}/></button></div></form></Modal>}
+      {join && <Modal title="Join an event" subtitle="Enter the unique event code shared by the event creator. QR joining will be added to this flow." close={() => setJoin(false)}><form onSubmit={event => { event.preventDefault(); setJoin(false); toast("Event-code validation is not connected yet. Your account remains unchanged."); }}><Field label="Event code"><input className="input" value={code} onChange={event => setCode(event.target.value.toUpperCase())} placeholder="Enter event code"/></Field><div className="modal-actions"><button type="button" className="btn btn-outline" onClick={() => setJoin(false)}>Cancel</button><button className="btn btn-primary" type="submit" disabled={!code.trim()}>Continue <ArrowRight size={13}/></button></div></form></Modal>}
+
+      {tourOpen && <div className="tour-backdrop"><section className="tour-dialog" role="dialog" aria-modal="true" aria-labelledby="tour-title"><div className="tour-topline"><span>CONNECT.DEV QUICK START</span><button className="icon-button" aria-label="Close guide" onClick={finishGuide}><X size={16}/></button></div><div className="tour-progress">{guideSteps.map((step,index) => <span key={step.section} className={index <= tourIndex ? "tour-progress-segment done" : "tour-progress-segment"}/>)}</div><div className="tour-step-count">STEP {tourIndex + 1} OF {guideSteps.length}</div><div className="tour-step-icon"><HelpCircle size={23}/></div><h2 id="tour-title">{activeGuide.title}</h2><p>{activeGuide.body}</p><div className="tour-section-label">WHERE TO GO <strong>{activeGuide.section}</strong></div><div className="tour-actions"><button className="btn btn-outline" onClick={finishGuide}>Skip tour</button><div className="tour-next-actions">{tourIndex > 0 && <button className="btn btn-light" onClick={() => { setTourIndex(index => index - 1); setActive(guideSteps[tourIndex - 1].section); }}><ChevronLeft size={14}/> Back</button>}<button className="btn btn-primary" onClick={nextGuideStep}>{tourIndex === guideSteps.length - 1 ? "Finish guide" : "Next step"} <ChevronRight size={14}/></button></div></div></section></div>}
+
+      {notice && <div className="toast-message" role="status">{notice}</div>}
+    </div>
+  );
+}
+
+function sectionSubtitle(section: string) {
+  const descriptions: Record<string,string> = {
+    "Events": "Create events or join communities with an event code.",
+    "Discover people": "Explore relevant participants after joining an event.",
+    "Connection requests": "Review requests and decide who enters your network.",
+    "Mutual matches": "See event-based mutual relevance signals.",
+    "Connections": "Keep track of people you have mutually connected with.",
+    "My profile": "Manage the professional identity shared across Connect.dev.",
+    "Settings": "Manage your account and preferences."
+  };
+  return descriptions[section] || "Your personal Connect.dev workspace.";
+}
+
+function EmptyState({icon,title,body,action}:{icon:React.ReactNode;title:string;body:string;action?:React.ReactNode}) {
+  return <div className="empty-state"><div className="empty-state-icon">{icon}</div><strong>{title}</strong><p>{body}</p>{action && <div className="empty-state-actions">{action}</div>}</div>;
+}
+
+function EventCard({event,onOpen}:{event:EventItem;onOpen:()=>void}) {
+  return <article className="card"><div className="event-cover" style={{background:event.color}}><span className="event-tag">{event.category} · {event.status}</span><strong>{event.name}</strong></div><p className="event-description">{event.description || "No description added."}</p><div className="event-meta"><span><CalendarDays size={12}/>{event.date}</span><span><MapPin size={12}/>{event.place}</span></div><div className="event-footer"><span className="event-participant-count"><Users size={12}/> {event.people} participants</span><button className="btn btn-light" onClick={onOpen}>Open <ArrowRight size={12}/></button></div></article>;
+}
+
+function Field({label,children}:{label:string;children:React.ReactNode}) {
+  return <div className="field"><label>{label}</label>{children}</div>;
+}
+
+function Modal({title,subtitle,close,children}:{title:string;subtitle:string;close:()=>void;children:React.ReactNode}) {
+  return <div className="modal-backdrop" onMouseDown={event => { if(event.target === event.currentTarget) close(); }}><div className="card modal-card"><div className="modal-heading"><div><div className="section-title modal-title">{title}</div><p className="section-note modal-subtitle">{subtitle}</p></div><button className="icon-button" aria-label="Close dialog" onClick={close}><X size={15}/></button></div>{children}</div></div>;
+}
