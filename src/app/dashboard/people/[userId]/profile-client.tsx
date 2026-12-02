@@ -40,8 +40,8 @@ export default function PublicProfile() {
     return () => { active = false; };
   }, [params.userId]);
 
-  const sendRequest = async () => {
-    if (!profile || busy || profile.connectionStatus !== "NONE") return;
+  const sendRequest = async (): Promise<boolean> => {
+    if (!profile || busy || profile.connectionStatus !== "NONE") return false;
     setBusy(true); setError(""); setNotice("");
     try {
       const response = await fetch("/api/connections/requests", {
@@ -52,8 +52,10 @@ export default function PublicProfile() {
       if (!response.ok) throw new Error(data.error || "Unable to send request.");
       setProfile(old => old ? { ...old, connectionStatus: "REQUEST_SENT" } : old);
       setNotice("Connection request sent.");
+      return true;
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Unable to send request.");
+      return false;
     } finally { setBusy(false); }
   };
 
@@ -94,7 +96,7 @@ export default function PublicProfile() {
         return <p key={index}>{validUrl ? <>{parts.slice(0,-1).join(" | ")} · <a href={candidate} target="_blank" rel="noopener noreferrer">View project</a></> : item}</p>;
       })}
       <h3>Social & professional links</h3><ProfileLinkButtons links={profile.links || []}/>
-      {confirmOpen&&<div className="profile-confirm-backdrop" role="presentation"><section className="profile-confirm-sheet" role="dialog" aria-modal="true" aria-labelledby="connect-confirm-title"><div className="journey-eyebrow">CONNECTION REQUEST</div><h2 id="connect-confirm-title">Connect with {profile.displayName}?</h2><p>This request will be associated with <strong>{profile.event.name}</strong>. A mutual match is only a relevance signal; it does not create a connection automatically.</p><div className="profile-confirm-actions"><button className="btn btn-outline" type="button" disabled={busy} onClick={()=>setConfirmOpen(false)}>Cancel</button><button className="btn btn-primary" type="button" disabled={busy} onClick={async()=>{await sendRequest();setConfirmOpen(false);}}>{busy?<><span className="loading-spinner" aria-hidden="true"/>Sending…</>:<><Handshake size={14}/> Send request</>}</button></div></section></div>}
+      {confirmOpen&&<div className="profile-confirm-backdrop" role="presentation"><section className="profile-confirm-sheet" role="dialog" aria-modal="true" aria-labelledby="connect-confirm-title"><div className="journey-eyebrow">CONNECTION REQUEST</div><h2 id="connect-confirm-title">Connect with {profile.displayName}?</h2><p>This request will be associated with <strong>{profile.event.name}</strong>. A mutual match is only a relevance signal; it does not create a connection automatically.</p><div className="profile-confirm-actions"><button className="btn btn-outline" type="button" disabled={busy} onClick={()=>setConfirmOpen(false)}>Cancel</button><button className="btn btn-primary" type="button" disabled={busy} onClick={async()=>{if(await sendRequest())setConfirmOpen(false);}}>{busy?<><span className="loading-spinner" aria-hidden="true"/>Sending…</>:<><Handshake size={14}/> Send request</>}</button></div></section></div>}
       <div className="journey-note">Connection status: {profile.connectionStatus.replaceAll("_"," ")}</div>
     </section>
   </main>;
