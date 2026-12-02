@@ -2,9 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
-  ArrowRight, Bell, CalendarDays, Check, ChevronLeft, ChevronRight, Compass,
+  ArrowRight, Bell, CalendarDays, ChevronLeft, ChevronRight, Compass,
   ContactRound, Handshake, HelpCircle, LayoutDashboard, MapPin, Menu, Plus,
-  Search, Send, Settings, Sparkles, Ticket, Users, X
+  Search, Settings, Sparkles, Ticket, Users, X
 } from "lucide-react";
 
 type EventItem = {
