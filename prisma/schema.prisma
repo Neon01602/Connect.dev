@@ -1,0 +1,407 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AccountStatus { ACTIVE SUSPENDED DELETED }
+enum EventStatus { DRAFT PUBLISHED LIVE COMPLETED CANCELLED }
+enum EventFormat { ONLINE OFFLINE HYBRID }
+enum EventVisibility { PUBLIC PRIVATE }
+enum JoiningPermission { CODE APPROVAL }
+enum JoiningStatus { NOT_YET_OPEN OPEN CLOSED }
+enum ParticipationStatus { ACTIVE LEFT REMOVED }
+enum QuestionType { SINGLE_CHOICE MULTIPLE_CHOICE DROPDOWN TEXT LONG_TEXT }
+enum QuestionnaireStatus { DRAFT PUBLISHED ARCHIVED }
+enum RequestStatus { PENDING ACCEPTED DECLINED WITHDRAWN }
+enum ConnectionStatus { ACTIVE REMOVED }
+
+model User {
+  id                 String @id @default(uuid()) @db.Uuid
+  email              String @unique
+  passwordHash       String
+  status             AccountStatus @default(ACTIVE)
+  emailVerifiedAt    DateTime?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  profile            Profile?
+  eventsCreated      Event[] @relation("EventCreator")
+  participations     EventParticipation[]
+  sentRequests       ConnectionRequest[] @relation("RequestSender")
+  receivedRequests   ConnectionRequest[] @relation("RequestReceiver")
+  notifications      Notification[]
+  sessions           UserSession[]
+}
+
+model Profile {
+  id             String @id @default(uuid()) @db.Uuid
+  userId         String @unique @db.Uuid
+  displayName    String
+  headline       String? @db.VarChar(120)
+  organisation   String?
+  location       String?
+  about          String? @db.VarChar(1000)
+  avatarUrl      String?
+  discoverable   Boolean @default(true)
+  emailVisible   Boolean @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  user           User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skills         ProfileSkill[]
+  interests      ProfileInterest[]
+  links          SocialLink[]
+}
+
+model ProfileSkill {
+  id        String @id @default(uuid()) @db.Uuid
+  profileId String @db.Uuid
+  name      String
+  level     String?
+  profile   Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  @@unique([profileId, name])
+}
+
+model ProfileInterest {
+  id        String @id @default(uuid()) @db.Uuid
+  profileId String @db.Uuid
+  name      String
+  profile   Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  @@unique([profileId, name])
+}
+
+model SocialLink {
+  id        String @id @default(uuid()) @db.Uuid
+  profileId String @db.Uuid
+  platform  String
+  url       String
+  profile   Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+}
+
+model Event {
+  id                String @id @default(uuid()) @db.Uuid
+  createdById       String @db.Uuid
+  name              String
+  slug              String @unique
+  category          String
+  description       String
+  theme             String?
+  motto             String?
+  objectives        String?
+  startsAt          DateTime
+  endsAt            DateTime
+  format            EventFormat
+  venue             String?
+  attendanceUrl     String?
+  capacity          Int?
+  visibility        EventVisibility @default(PUBLIC)
+  joiningPermission JoiningPermission @default(CODE)
+  joiningStatus     JoiningStatus @default(OPEN)
+  status            EventStatus @default(DRAFT)
+  accessCodeHash    String? @unique
+  qrPayload         String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  publishedAt       DateTime?
+  creator           User @relation("EventCreator", fields: [createdById], references: [id])
+  branding          EventBranding?
+  sessions          AgendaSession[]
+  participations    EventParticipation[]
+  questionnaires    Questionnaire[]
+  intentions        EventIntention[]
+  matchingConfigs   MatchingConfiguration[]
+  requests          ConnectionRequest[]
+  @@index([status, startsAt])
+  @@index([createdById, createdAt])
+}
+
+model EventBranding {
+  id          String @id @default(uuid()) @db.Uuid
+  eventId     String @unique @db.Uuid
+  logoUrl     String?
+  bannerUrl   String?
+  primary     String @default("#6D5EF5")
+  secondary   String @default("#15152B")
+  event       Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+}
+
+model AgendaSession {
+  id          String @id @default(uuid()) @db.Uuid
+  eventId     String @db.Uuid
+  title       String
+  description String?
+  startsAt    DateTime
+  endsAt      DateTime
+  speaker     String?
+  sortOrder   Int @default(0)
+  event       Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  @@index([eventId, startsAt])
+}
+
+model EventParticipation {
+  id                      String @id @default(uuid()) @db.Uuid
+  eventId                 String @db.Uuid
+  userId                  String @db.Uuid
+  joinedAt                DateTime @default(now())
+  status                  ParticipationStatus @default(ACTIVE)
+  questionnaireCompletedAt DateTime?
+  intentionsCompletedAt   DateTime?
+  event                   Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user                    User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  intentions              ParticipationIntention[]
+  responses               QuestionnaireResponse[]
+  outgoingRecommendations Recommendation[] @relation("RecommendationSource")
+  incomingRecommendations Recommendation[] @relation("RecommendationTarget")
+  @@unique([eventId, userId])
+  @@index([userId, joinedAt])
+}
+
+model NetworkingIntention {
+  id        String @id @default(uuid()) @db.Uuid
+  code      String @unique
+  label     String
+  active    Boolean @default(true)
+  events    EventIntention[]
+  selected  ParticipationIntention[]
+}
+
+model EventIntention {
+  id          String @id @default(uuid()) @db.Uuid
+  eventId     String @db.Uuid
+  intentionId String @db.Uuid
+  event       Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  intention   NetworkingIntention @relation(fields: [intentionId], references: [id])
+  @@unique([eventId, intentionId])
+}
+
+model ParticipationIntention {
+  id             String @id @default(uuid()) @db.Uuid
+  participationId String @db.Uuid
+  intentionId    String @db.Uuid
+  selectedAt     DateTime @default(now())
+  participation  EventParticipation @relation(fields: [participationId], references: [id], onDelete: Cascade)
+  intention      NetworkingIntention @relation(fields: [intentionId], references: [id])
+  @@unique([participationId, intentionId])
+}
+
+model Questionnaire {
+  id          String @id @default(uuid()) @db.Uuid
+  eventId     String @db.Uuid
+  version     Int @default(1)
+  status      QuestionnaireStatus @default(DRAFT)
+  createdAt   DateTime @default(now())
+  publishedAt DateTime?
+  event       Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  questions   Question[]
+  responses  QuestionnaireResponse[]
+  @@unique([eventId, version])
+}
+
+model Question {
+  id            String @id @default(uuid()) @db.Uuid
+  questionnaireId String @db.Uuid
+  prompt        String
+  type          QuestionType
+  required      Boolean @default(false)
+  allowOther    Boolean @default(false)
+  placeholder   String?
+  sortOrder     Int @default(0)
+  questionnaire Questionnaire @relation(fields: [questionnaireId], references: [id], onDelete: Cascade)
+  options       AnswerOption[]
+  answers       QuestionAnswer[]
+}
+
+model AnswerOption {
+  id          String @id @default(uuid()) @db.Uuid
+  questionId  String @db.Uuid
+  label       String
+  isOther     Boolean @default(false)
+  sortOrder   Int @default(0)
+  question    Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  selections  AnswerSelection[]
+}
+
+model QuestionnaireResponse {
+  id              String @id @default(uuid()) @db.Uuid
+  participationId String @db.Uuid
+  questionnaireId String @db.Uuid
+  submittedAt     DateTime?
+  createdAt       DateTime @default(now())
+  participation   EventParticipation @relation(fields: [participationId], references: [id], onDelete: Cascade)
+  questionnaire   Questionnaire @relation(fields: [questionnaireId], references: [id])
+  answers         QuestionAnswer[]
+  @@unique([participationId, questionnaireId])
+}
+
+model QuestionAnswer {
+  id         String @id @default(uuid()) @db.Uuid
+  responseId String @db.Uuid
+  questionId String @db.Uuid
+  textValue  String?
+  response   QuestionnaireResponse @relation(fields: [responseId], references: [id], onDelete: Cascade)
+  question   Question @relation(fields: [questionId], references: [id])
+  selections AnswerSelection[]
+  @@unique([responseId, questionId])
+}
+
+model AnswerSelection {
+  id        String @id @default(uuid()) @db.Uuid
+  answerId  String @db.Uuid
+  optionId  String @db.Uuid
+  answer    QuestionAnswer @relation(fields: [answerId], references: [id], onDelete: Cascade)
+  option    AnswerOption @relation(fields: [optionId], references: [id])
+  @@unique([answerId, optionId])
+}
+
+model MatchingConfiguration {
+  id                String @id @default(uuid()) @db.Uuid
+  eventId           String @db.Uuid
+  version           Int @default(1)
+  minimumMatchScore Decimal @default(0) @db.Decimal(5,2)
+  publishedAt       DateTime?
+  event             Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  criteria          ConfigurationCriterion[]
+  runs              MatchingRun[]
+  @@unique([eventId, version])
+}
+
+model MatchingCriterion {
+  id          String @id @default(uuid()) @db.Uuid
+  code        String @unique
+  label       String
+  defaultWeight Decimal @db.Decimal(5,2)
+  configurations ConfigurationCriterion[]
+}
+
+model ConfigurationCriterion {
+  id              String @id @default(uuid()) @db.Uuid
+  configurationId String @db.Uuid
+  criterionId     String @db.Uuid
+  weight          Decimal @db.Decimal(5,2)
+  enabled         Boolean @default(true)
+  configuration   MatchingConfiguration @relation(fields: [configurationId], references: [id], onDelete: Cascade)
+  criterion       MatchingCriterion @relation(fields: [criterionId], references: [id])
+  @@unique([configurationId, criterionId])
+}
+
+model MatchingRun {
+  id              String @id @default(uuid()) @db.Uuid
+  eventId         String @db.Uuid
+  configurationId String @db.Uuid
+  algorithmVersion String @default("v1")
+  status          String @default("COMPLETED")
+  startedAt       DateTime @default(now())
+  completedAt     DateTime?
+  configuration   MatchingConfiguration @relation(fields: [configurationId], references: [id])
+  recommendations Recommendation[]
+  @@index([eventId, startedAt])
+}
+
+model Recommendation {
+  id                 String @id @default(uuid()) @db.Uuid
+  matchingRunId      String @db.Uuid
+  sourceParticipationId String @db.Uuid
+  targetParticipationId String @db.Uuid
+  score              Decimal @db.Decimal(5,2)
+  rank               Int
+  reasonSummary      String?
+  createdAt          DateTime @default(now())
+  run                MatchingRun @relation(fields: [matchingRunId], references: [id], onDelete: Cascade)
+  source             EventParticipation @relation("RecommendationSource", fields: [sourceParticipationId], references: [id], onDelete: Cascade)
+  target             EventParticipation @relation("RecommendationTarget", fields: [targetParticipationId], references: [id], onDelete: Cascade)
+  @@unique([matchingRunId, sourceParticipationId, targetParticipationId])
+  @@index([sourceParticipationId, rank])
+}
+
+model MutualMatch {
+  id             String @id @default(uuid()) @db.Uuid
+  eventId        String @db.Uuid
+  participantLow String @db.Uuid
+  participantHigh String @db.Uuid
+  score          Decimal @db.Decimal(5,2)
+  detectedAt     DateTime @default(now())
+  @@unique([eventId, participantLow, participantHigh])
+}
+
+model ConnectionRequest {
+  id           String @id @default(uuid()) @db.Uuid
+  senderId     String @db.Uuid
+  receiverId   String @db.Uuid
+  eventId      String @db.Uuid
+  status       RequestStatus @default(PENDING)
+  message      String? @db.VarChar(500)
+  createdAt    DateTime @default(now())
+  respondedAt  DateTime?
+  sender       User @relation("RequestSender", fields: [senderId], references: [id])
+  receiver     User @relation("RequestReceiver", fields: [receiverId], references: [id])
+  event        Event @relation(fields: [eventId], references: [id])
+  dismissal    RequestDismissal?
+  connection   Connection?
+  @@index([receiverId, status, createdAt])
+  @@index([senderId, status, createdAt])
+}
+
+model RequestDismissal {
+  id         String @id @default(uuid()) @db.Uuid
+  requestId  String @unique @db.Uuid
+  userId     String @db.Uuid
+  dismissedAt DateTime @default(now())
+  request    ConnectionRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+}
+
+model Connection {
+  id                 String @id @default(uuid()) @db.Uuid
+  userLowId          String @db.Uuid
+  userHighId         String @db.Uuid
+  originatingEventId String @db.Uuid
+  requestId          String @unique @db.Uuid
+  status             ConnectionStatus @default(ACTIVE)
+  connectedAt        DateTime @default(now())
+  removedAt          DateTime?
+  request            ConnectionRequest @relation(fields: [requestId], references: [id])
+  @@unique([userLowId, userHighId])
+}
+
+model Notification {
+  id          String @id @default(uuid()) @db.Uuid
+  userId      String @db.Uuid
+  type        String
+  title       String
+  body        String
+  entityType  String?
+  entityId    String?
+  createdAt   DateTime @default(now())
+  readAt      DateTime?
+  user        User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, createdAt])
+}
+
+model UserSession {
+  id         String @id @default(uuid()) @db.Uuid
+  userId     String @db.Uuid
+  tokenHash  String @unique
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  createdAt  DateTime @default(now())
+  user       User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model EmailVerificationToken {
+  id        String @id @default(uuid()) @db.Uuid
+  userId    String @db.Uuid
+  tokenHash String @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+}
+
+model PasswordResetToken {
+  id        String @id @default(uuid()) @db.Uuid
+  userId    String @db.Uuid
+  tokenHash String @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+}
