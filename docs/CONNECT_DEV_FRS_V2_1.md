@@ -15,7 +15,7 @@ This specification is the single product baseline for page design, frontend impl
 - One registration, login, profile, and session per person.
 - Every authenticated user can create events, join events, appear in recommendations, send/receive requests, and manage connections.
 - No participant/organizer role selector, separate organizer registration, or separate organizer dashboard.
-- Creating an event does not automatically join its creator. The creator participates only after explicitly joining.
+- Creating an event automatically creates an active event participation for its creator. The creator is included in participant counts and may complete the same event questionnaire and networking intentions as other participants.
 - Event questionnaire answers and networking intentions are scoped to that event participation and never overwrite the universal profile.
 
 ### 1.2 Product principles
@@ -117,8 +117,8 @@ Purpose: explain the product and route visitors to authentication.
 ### 4.4 Event Welcome — `/dashboard/events/[eventId]/welcome`
 - Organizer name, event name/theme/focus/objectives, banner, description, motto, date, venue/format, agenda.
 - Explain that questionnaire answers are stored for this event only.
-- Join Event & Complete Questionnaire creates participation and opens questionnaire.
-- Creator joining is optional and explicit.
+- After joining, participants continue to the questionnaire. The event creator is already enrolled when the draft is created and can open the participant journey from event management.
+- Creator participation is automatic and event-scoped; creator participation does not create a separate organiser account or role.
 
 ### 4.5 Event Questionnaire — `/dashboard/events/[eventId]/questionnaire`
 - Progress Step 1 of 2; ordered questions and required markers.
