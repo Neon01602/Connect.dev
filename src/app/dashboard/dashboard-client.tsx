@@ -575,16 +575,27 @@ function EmptyState({icon,title,body,action}:{icon:React.ReactNode;title:string;
 }
 
 function EventCard({event,onOpen,onPublish}:{event:EventItem;onOpen:()=>void;onPublish:()=>void}) {
-  return <article className="card">
+  return <article className="card event-card">
     <div className="event-cover" style={{background:event.color}}><span className="event-tag">{event.category} · {event.status}</span><strong>{event.name}</strong></div>
-    <p className="event-description">{event.description || "No description added."}</p>
-    <div className="event-meta"><span><CalendarDays size={12}/>{event.date}</span><span><MapPin size={12}/>{event.place}</span></div>
-    <div className="event-footer"><span className="event-participant-count"><Users size={12}/> {event.people} participants</span><button className="btn btn-light" onClick={onOpen}>Open <ArrowRight size={12}/></button></div>
-    {event.isOwner && event.accessCode && <div className="toolbar-actions">
-      <span className="section-note">Event code: <strong>{event.accessCode}</strong></span>
-      {event.status === "DRAFT" && <button className="btn btn-primary" type="button" onClick={onPublish}>Resume setup</button>}
-      {event.status !== "DRAFT" && event.accessCode && <div className="event-qr-section"><div className="section-note">Event QR code · Generated automatically from this event’s unique code</div><EventQrGenerator eventCode={event.accessCode}/></div>}
-    </div>}
+    <div className="event-summary">
+      <div className="event-meta"><span><CalendarDays size={12}/>{event.date}</span><span><MapPin size={12}/>{event.place}</span></div>
+      <div className="event-summary-footer">
+        <span className="event-participant-count"><Users size={12}/> {event.people} participants</span>
+        <button className="btn btn-light" type="button" onClick={onOpen}>Open event <ArrowRight size={12}/></button>
+      </div>
+    </div>
+    <details className="event-expand">
+      <summary><span>Event details</span><span className="event-expand-hint">View description, code & tools</span></summary>
+      <div className="event-expanded-content">
+        <p className="event-description">{event.description || "No description added."}</p>
+        <div className="event-meta"><span><CalendarDays size={12}/>{event.date}</span><span><MapPin size={12}/>{event.place}</span><span><Users size={12}/>{event.people} participants</span></div>
+        {event.isOwner && event.accessCode && <div className="event-owner-tools">
+          <div className="section-note">Unique event code: <strong>{event.accessCode}</strong></div>
+          {event.status === "DRAFT" && <button className="btn btn-primary" type="button" onClick={onPublish}>Resume setup</button>}
+          {event.status !== "DRAFT" && <div className="event-qr-section"><div className="section-note">Event QR code · Generated automatically from this event’s unique code</div><EventQrGenerator eventCode={event.accessCode}/></div>}
+        </div>}
+      </div>
+    </details>
   </article>;
 }
 
