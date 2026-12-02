@@ -1220,3 +1220,7 @@ html,body{background:var(--bg);color:var(--ink)}
   background-repeat: no-repeat !important;
   overflow: hidden;
 }
+
+
+/* Official Connect.dev logo lockup */
+.connect-logo{display:block;width:184px;height:auto;max-width:100%;object-fit:contain}.connect-logo-mobile{width:154px}.landing-connect-logo{width:220px}.brand:has(.connect-logo){padding:0 8px 28px}.mobile-brand:has(.connect-logo){display:flex;align-items:center;min-height:42px}.landing-brand:has(.landing-connect-logo){display:inline-flex;align-items:center;min-width:0}
