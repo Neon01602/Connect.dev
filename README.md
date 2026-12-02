@@ -28,6 +28,9 @@ The initial application commit includes:
 - Public marketing landing page with Create account and Sign in entry points
 - Account registration and sign-in pages connected to the session-auth APIs
 - Authenticated participant dashboard at `/dashboard` (the dashboard cards still use preview data)
+- Empty-by-default participant workspace: no demo events, people, matches or connections are shown to new accounts
+- First-login guided tour with section-by-section explanations and a repeatable Help entry point
+- Responsive mobile navigation, layouts, dialogs and onboarding for phone-sized screens
 - Responsive participant dashboard and navigation
 - Event list and create-event draft interaction
 - Join-by-code interaction placeholder
