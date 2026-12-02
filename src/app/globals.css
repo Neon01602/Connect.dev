@@ -681,3 +681,93 @@ input,textarea,select{max-width:100%}
 @media(prefers-reduced-motion:reduce){
   .event-expand>summary:after{transition:none}
 }
+
+
+/* Connect.dev landing refresh — ink black, warm cream and electric lime. */
+.landing-shell{
+  --landing-ink:#090b08;
+  --landing-ink-soft:#11140f;
+  --landing-cream:#f3f0df;
+  --landing-muted:#aaa995;
+  --landing-lime:#c8ff00;
+  background:var(--landing-ink);
+  color:var(--landing-cream);
+}
+.landing-shell a{transition:color .18s ease,border-color .18s ease,background .18s ease,transform .18s ease,box-shadow .18s ease}
+.landing-nav{border-bottom:1px solid #f3f0df22;background:#090b08}
+.landing-brand{color:var(--landing-cream)}
+.landing-brand-mark{background:var(--landing-lime);color:var(--landing-ink);border-radius:3px;font-weight:950}
+.landing-brand-accent{color:var(--landing-lime)}
+.landing-nav-links a,.landing-signin{color:#c4c1b1}
+.landing-nav-links a:hover,.landing-signin:hover,.landing-footer a:hover{color:var(--landing-lime)}
+.landing-button{border-radius:3px;text-transform:uppercase;letter-spacing:.65px;font-size:10px}
+.landing-button-primary{background:var(--landing-lime);color:var(--landing-ink);box-shadow:0 0 0 1px var(--landing-lime),0 0 25px #c8ff0024}
+.landing-button-primary:hover{background:#d8ff55;color:var(--landing-ink);box-shadow:0 0 30px #c8ff0050}
+.landing-button-secondary{background:transparent;color:var(--landing-cream);border:1px solid #f3f0df66}
+.landing-button-secondary:hover{border-color:var(--landing-lime);color:var(--landing-lime);background:#c8ff000a}
+.landing-hero{background:radial-gradient(ellipse at 78% 44%,#c8ff0012 0,transparent 37%),linear-gradient(180deg,#090b08 0%,#0c0f0a 100%);border-bottom:1px solid #f3f0df18}
+.landing-hero-grid{min-height:620px}
+.landing-eyebrow{color:var(--landing-lime);letter-spacing:2px}
+.landing-eyebrow-dot{background:var(--landing-lime);box-shadow:0 0 0 4px #c8ff0020,0 0 14px #c8ff00aa}
+.landing-hero h1{color:var(--landing-cream);font-size:clamp(43px,5.5vw,72px);line-height:1.02;letter-spacing:-3.8px}
+.landing-hero h1 span{display:block;margin-top:7px;color:transparent;-webkit-text-stroke:1.25px var(--landing-cream);text-shadow:0 0 24px #c8ff0010}
+.landing-hero-description{color:#b6b3a3}
+.landing-assurance{color:#aaa995}
+.landing-assurance svg{color:var(--landing-lime)}
+.landing-visual-glow{width:420px;height:420px;background:radial-gradient(circle,#c8ff001b 0,#c8ff000d 43%,#c8ff0004 65%,transparent 71%)}
+.landing-event-card{border:1px solid #f3f0df44;border-radius:4px;background:#12150f;color:var(--landing-cream);box-shadow:0 25px 80px #0009;transform:rotate(-3deg)}
+.landing-event-label{color:#aaa995}
+.landing-event-status{border:1px solid #c8ff0080;border-radius:2px;background:#c8ff0015;color:var(--landing-lime)}
+.landing-event-icon{border:1px solid #c8ff0070;border-radius:3px;background:#c8ff0010;color:var(--landing-lime)}
+.landing-event-title{color:var(--landing-cream)}
+.landing-event-meta,.landing-attendees{color:#aaa995}
+.landing-event-divider{background:#f3f0df22}
+.landing-avatar-stack span{border:2px solid #12150f;background:#c8ff00;color:#090b08}
+.landing-avatar-stack span:nth-child(2){background:#f3f0df;color:#090b08}
+.landing-avatar-stack span:nth-child(3){background:#68705a;color:#fff}
+.landing-match-card{background:#171b12;border:1px solid #c8ff0055;border-radius:4px;box-shadow:0 18px 55px #000b;color:var(--landing-cream)}
+.landing-match-head{color:#aaa995}
+.landing-match-icon{border-radius:3px;background:#c8ff0015;color:var(--landing-lime)}
+.landing-match-score{border:1px solid #c8ff0066;border-radius:2px;background:#c8ff0010;color:var(--landing-lime)}
+.landing-match-avatar{border-radius:3px;background:#c8ff00;color:#090b08}
+.landing-match-person small,.landing-match-card p{color:#aaa995}
+.landing-float-chip{border:1px solid #c8ff0080;border-radius:3px;background:var(--landing-lime);color:#090b08;box-shadow:0 10px 35px #0009}
+.landing-float-chip svg{color:#090b08}
+.landing-value-strip{border-bottom:1px solid #f3f0df22}
+.landing-value-strip>div{color:var(--landing-lime)}
+.landing-value-strip strong{color:var(--landing-cream)}
+.landing-value-strip small{color:#aaa995}
+.landing-how{color:var(--landing-cream)}
+.landing-section-heading h2{color:var(--landing-cream)}
+.landing-section-heading h2:after{content:"";display:block;width:46px;height:3px;margin:20px auto 0;background:var(--landing-lime)}
+.landing-section-heading p{color:#aaa995}
+.landing-steps article{border:1px solid #f3f0df30;border-radius:3px;background:#11140f;transition:border-color .2s,transform .2s}
+.landing-steps article:hover{border-color:#c8ff0088;transform:translateY(-4px)}
+.landing-step-number{color:var(--landing-lime)}
+.landing-step-icon{border:1px solid #c8ff0070;border-radius:3px;background:#c8ff0010;color:var(--landing-lime)}
+.landing-steps h3{color:var(--landing-cream)}
+.landing-steps p{color:#aaa995}
+.landing-cta{border:1px solid #c8ff0070;border-radius:4px;background:linear-gradient(110deg,#14190d,#202b0b);color:var(--landing-cream)}
+.landing-eyebrow-light{color:var(--landing-lime)}
+.landing-cta h2{color:var(--landing-cream)}
+.landing-cta p{color:#c0beaF}
+.landing-button-white{border:1px solid var(--landing-lime);border-radius:3px;background:var(--landing-lime);color:#090b08}
+.landing-button-white:hover{background:#d8ff55;color:#090b08;box-shadow:0 0 25px #c8ff0044}
+.landing-footer{border-top:1px solid #f3f0df22}
+.landing-footer>span,.landing-footer>div a{color:#aaa995}
+@media(max-width:680px){
+  .landing-nav{padding:0 15px}
+  .landing-hero-grid{min-height:0;padding:58px 22px 45px}
+  .landing-hero h1{font-size:clamp(39px,11vw,52px);letter-spacing:-2.7px}
+  .landing-hero h1 span{-webkit-text-stroke:1px var(--landing-lime)}
+  .landing-visual{min-height:340px}
+  .landing-event-card{width:min(88%,340px)}
+  .landing-match-card{width:min(78%,270px);right:0}
+  .landing-float-chip{left:0;max-width:75%;line-height:1.4}
+  .landing-value-strip{border-bottom:1px solid #f3f0df22}
+  .landing-how{padding:65px 20px 75px}
+  .landing-steps article{padding:22px 18px}
+  .landing-cta{margin:0 15px 45px;padding:28px 22px}
+  .landing-footer{gap:15px}
+}
+@media(prefers-reduced-motion:reduce){.landing-shell a,.landing-steps article{transition:none}}
