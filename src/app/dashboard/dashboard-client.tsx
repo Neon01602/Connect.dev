@@ -563,7 +563,7 @@ function EventCard({event,onOpen,onPublish}:{event:EventItem;onOpen:()=>void;onP
     <div className="event-footer"><span className="event-participant-count"><Users size={12}/> {event.people} participants</span><button className="btn btn-light" onClick={onOpen}>Open <ArrowRight size={12}/></button></div>
     {event.isOwner && event.accessCode && <div className="toolbar-actions">
       <span className="section-note">Event code: <strong>{event.accessCode}</strong></span>
-      {event.status === "DRAFT" && <button className="btn btn-primary" type="button" onClick={onPublish}>Publish event</button>}
+      {event.status === "DRAFT" && <button className="btn btn-primary" type="button" onClick={onPublish}>Resume setup</button>}
       {event.status !== "DRAFT" && event.accessCode && <div className="event-qr-section"><div className="section-note">Event QR code · Generated automatically from this event’s unique code</div><EventQrGenerator eventCode={event.accessCode}/></div>}
     </div>}
   </article>;
