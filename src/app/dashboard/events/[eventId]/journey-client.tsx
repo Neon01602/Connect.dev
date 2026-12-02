@@ -48,7 +48,7 @@ export default function EventJourney({eventId,stage}:{eventId:string;stage:"welc
  const saveIntentions=async()=>{const data=await submit("/api/events/"+eventId+"/intentions","PUT",{intentionIds:selected});if(data)router.push("/dashboard/events/"+eventId+"/recommendations")};
  const generate=async()=>{const data=await submit("/api/events/"+eventId+"/recommendations","POST",{});if(data)setRecommendations(data.recommendations||[])};
  const connect=async(userId:string)=>{const data=await submit("/api/connections/requests","POST",{receiverId:userId,eventId});if(data)setRequestSent(old=>[...old,userId])};
- const toggleOption=(qid:string,oid:string,multi:boolean)=>setAnswers(old=>{const current=old[qid]||{optionIds:[]};return {...old,[qid]:{...current,optionIds:multi?(current.optionIds.includes(oid)?current.optionIds.filter(x=>x!==oid):[...current.optionIds,oid]):[oid]}}});
+ const toggleOption=(qid:string,oid:string,multi:boolean)=>setAnswers(old=>{const current=old[qid]||{optionIds:[]};return {...old,[qid]:{...current,optionIds:!oid?[]:multi?(current.optionIds.includes(oid)?current.optionIds.filter(x=>x!==oid):[...current.optionIds,oid]):[oid]}}});
  const title=stage==="welcome"?"Welcome to the event":stage==="questionnaire"?"Get to know you":stage==="intentions"?"What are you looking for?":"People you may want to meet";
  if(loading)return <main className="journey-shell"><div className="card"><p>Loading event workspace…</p></div></main>;
  return <main className="journey-shell"><div className="journey-top"><Link href="/dashboard">← Dashboard</Link><span>{event?.name||"Event workspace"}</span></div>
