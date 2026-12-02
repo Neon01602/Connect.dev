@@ -6,5 +6,5 @@ export default async function DashboardPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   const userName = user.profile?.displayName || user.email.split("@")[0];
-  return <DashboardClient userName={userName} />;
+  return <DashboardClient userName={userName} userId={user.id} />;
 }
