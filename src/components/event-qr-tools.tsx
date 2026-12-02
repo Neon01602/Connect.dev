@@ -27,8 +27,8 @@ export function EventQrGenerator({ eventCode }: { eventCode: string }) {
     setImage("");
     setError("");
     if (!eventCode.trim()) return;
-    const payload = new URL("/join", window.location.origin);
-    payload.searchParams.set("code", eventCode.trim().toUpperCase());
+    const payload = new URL("/dashboard", window.location.origin);
+    payload.searchParams.set("join", eventCode.trim().toUpperCase());
     QRCode.toDataURL(payload.toString(), { width: 320, margin: 2, errorCorrectionLevel: "M" })
       .then(value => { if (!cancelled) setImage(value); })
       .catch(() => { if (!cancelled) setError("Could not generate the QR code. Please try again."); });
