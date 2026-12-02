@@ -1,6 +1,6 @@
 # Connect.dev — FRS v2.1 Implementation Audit
 **Updated:** 2026-12-02  
-**Branch:** `fix/prisma-enum-schema`
+**Branch:** `main`
 
 This audit reflects code added in the current milestone. It is not a claim that the application has passed local builds, database migrations, browser testing, or production acceptance tests.
 
@@ -34,15 +34,15 @@ This audit reflects code added in the current milestone. It is not a claim that 
 - Floating incoming-request card and persistent notification inbox with read state.
 - Profile discoverability control.
 - Account deletion/deactivation requires password confirmation, revokes sessions, anonymises profile details and protects upcoming/live hosted events.
-- Branded 403 and 404 pages.
+- Branded 403 and 404 pages.\n- Profile social/professional links render as labelled platform buttons on own and participant profiles; URLs are restricted to HTTP/HTTPS.\n- Public participant profiles show a connection total and an explicitly labelled heuristic popularity score.\n- Shared accessible loading skeletons, shimmer indicators and spinners for route transitions and key data/submission states.\n- Event QR supports PNG download, copy code, full-screen display, native share (with copy fallback) and browser print / Save as PDF.\n- Creator can export a privacy-safe participant networking CSV with participation and completion statuses.
 
 ## Remaining gaps
 
 ### Event platform
 - Approval-based joining is not implemented. Publishing explicitly rejects events configured for approval; choose unique event code.
 - Event image/logo/banner uploads are not implemented; the builder currently accepts image URLs.
-- Poster PDF export, full-screen QR, native share sheet and public event landing/preview remain outstanding.
-- Event management needs CSV export, edit-after-publish policy, participant removal and richer analytics.
+- A designed poster PDF template and public event landing/preview remain outstanding. Browser print / Save as PDF is available but is not a generated branded PDF artifact.
+- Event management still needs edit-after-publish policy, participant removal, aggregated questionnaire response distributions and richer analytics.
 - Capacity enforcement requires concurrent-request/load testing.
 
 ### Matching and networking
@@ -55,11 +55,11 @@ This audit reflects code added in the current milestone. It is not a claim that 
 ### Account and security
 - Email verification, resend workflow, forgot-password and reset-password token delivery are not complete. A transactional email provider and verified sending domain/credentials must be configured before implementing delivery; do not expose reset tokens in production responses.
 - Login lockout/rate limiting, CSRF/rate-limit hardening and audit logging need implementation and security testing.
-- Profile picture upload and granular profile-field visibility are not implemented.
+- Profile picture upload and granular per-field profile visibility are not implemented. Email remains private; the current discoverability toggle is profile-wide.
 - Account deletion is soft deactivation/anonymisation; legal retention and event ownership-transfer policy need product review.
 
 ### Quality and release
-- No local typecheck, lint, production build, migration, integration test or browser/device test was executed as part of this repository update.
+- The latest local typecheck, lint, production build and browser/device tests have not yet been verified for this update. GitHub Actions is running for the latest commits.
 - Verify Prisma schema against the target Neon database before applying `db push`.
 - Seed reference data before publishing events: `npm run db:seed`.
 - Add automated API tests for event ownership, creator participation, questionnaire validation, intention persistence, matching privacy, request lifecycle, deletion and capacity limits.
