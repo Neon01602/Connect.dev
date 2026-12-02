@@ -6,7 +6,7 @@ import { EventQrGenerator, EventQrScanner } from "@/components/event-qr-tools";
 import {
   ArrowRight, Bell, CalendarDays, ChevronLeft, ChevronRight, Compass,
   ContactRound, Handshake, HelpCircle, LayoutDashboard, MapPin, Menu, Plus,
-  Search, Settings, Sparkles, Ticket, Users, X, LogOut, QrCode, ScanLine
+  Search, Settings, Sparkles, Ticket, Users, X, LogOut, ScanLine
 } from "lucide-react";
 
 type EventItem = {
@@ -86,8 +86,6 @@ export default function DashboardClient({ userName, userId }: { userName: string
   const [place, setPlace] = useState("");
   const [code, setCode] = useState("");
   const [scannerOpen, setScannerOpen] = useState(false);
-  const [qrCreate, setQrCreate] = useState(false);
-  const [qrCodeValue, setQrCodeValue] = useState("");
   const [loggingOut, setLoggingOut] = useState(false);
   const [eventBusy, setEventBusy] = useState(false);
   const [profile, setProfile] = useState<ProfileData>(emptyProfile);
@@ -235,7 +233,7 @@ export default function DashboardClient({ userName, userId }: { userName: string
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Unable to publish this event.");
       await refreshEvents();
-      toast("Your event is now published and can be joined using its event code.");
+      toast("Event published. Its QR code has been generated automatically from the unique event code.");
     } catch (error) {
       toast(error instanceof Error ? error.message : "Unable to publish this event.");
     } finally { setEventBusy(false); }
@@ -363,8 +361,8 @@ export default function DashboardClient({ userName, userId }: { userName: string
 
           {active === "Events" && (
             <>
-              <div className="section-head events-toolbar"><div><div className="section-title">Your events</div><div className="section-note">Events you have created or joined. Your event activity starts empty.</div></div><div className="toolbar-actions"><button className="btn btn-outline" onClick={() => { setQrCodeValue(""); setQrCreate(true); }}><QrCode size={14}/> Generate QR</button><button className="btn btn-outline" onClick={() => setJoin(true)}><ScanLine size={14}/> Scan / Join</button><button className="btn btn-primary" onClick={() => setCreate(true)}><Plus size={14}/> Create event</button></div></div>
-              {filtered.length ? <div className="event-grid">{filtered.map(event => <EventCard key={event.id} event={event} onOpen={() => toast("Detailed event management pages are the next implementation milestone.")} onPublish={() => publishEvent(event.id)} onGenerateQr={() => { setQrCodeValue(event.accessCode || ""); setQrCreate(true); }}/>)}</div> : <div className="card"><EmptyState icon={<CalendarDays size={24}/>} title={query ? "No matching events" : "No events to show yet"} body={query ? "Try a different search term." : "When you create an event or join one with an event code, it will appear here. Nothing is added automatically."} action={<><button className="btn btn-primary" onClick={() => setCreate(true)}><Plus size={13}/> Create your first event</button><button className="btn btn-outline" onClick={() => setJoin(true)}><Ticket size={13}/> Join with code</button></>}/></div>}
+              <div className="section-head events-toolbar"><div><div className="section-title">Your events</div><div className="section-note">Events you have created or joined. Your event activity starts empty.</div></div><div className="toolbar-actions"><button className="btn btn-outline" onClick={() => setJoin(true)}><ScanLine size={14}/> Scan / Join</button><button className="btn btn-primary" onClick={() => setCreate(true)}><Plus size={14}/> Create event</button></div></div>
+              {filtered.length ? <div className="event-grid">{filtered.map(event => <EventCard key={event.id} event={event} onOpen={() => toast("Detailed event management pages are the next implementation milestone.")} onPublish={() => publishEvent(event.id)}/>)}</div> : <div className="card"><EmptyState icon={<CalendarDays size={24}/>} title={query ? "No matching events" : "No events to show yet"} body={query ? "Try a different search term." : "When you create an event or join one with an event code, it will appear here. Nothing is added automatically."} action={<><button className="btn btn-primary" onClick={() => setCreate(true)}><Plus size={13}/> Create your first event</button><button className="btn btn-outline" onClick={() => setJoin(true)}><Ticket size={13}/> Join with code</button></>}/></div>}
             </>
           )}
 
@@ -425,7 +423,6 @@ export default function DashboardClient({ userName, userId }: { userName: string
 
       {create && <Modal title="Create an event" subtitle="Start with the basics. You can add branding, agenda, questionnaire and matching preferences as the event builder is completed." close={() => setCreate(false)}><form onSubmit={createEvent}><Field label="Event name *"><input className="input" required value={name} onChange={event => setName(event.target.value)} placeholder="Name your event"/></Field><Field label="Description"><textarea className="input" value={description} onChange={event => setDescription(event.target.value)} placeholder="What is this event about?"/></Field><Field label="Start date"><input className="input" type="date" required value={date} onChange={event => setDate(event.target.value)}/></Field><Field label="Venue / location"><input className="input" value={place} onChange={event => setPlace(event.target.value)} placeholder="City, venue or online"/></Field><div className="modal-actions"><button type="button" className="btn btn-outline" onClick={() => setCreate(false)}>Cancel</button><button className="btn btn-primary" type="submit" disabled={eventBusy || !date}>{eventBusy ? "Saving…" : "Save draft"} <ArrowRight size={13}/></button></div></form></Modal>}
       {join && <Modal title="Join an event" subtitle="Scan the event QR code or enter the unique event code. The code is not submitted until you continue." close={() => { setJoin(false); setScannerOpen(false); }}><div className="toolbar-actions"><button type="button" className="btn btn-outline" onClick={() => setScannerOpen(value => !value)}><ScanLine size={14}/>{scannerOpen ? "Hide scanner" : "Scan QR code"}</button></div>{scannerOpen && <EventQrScanner onDetected={handleScannedCode} onClose={() => setScannerOpen(false)}/>}<form onSubmit={joinEvent}><Field label="Event code"><input className="input" value={code} onChange={event => setCode(event.target.value.toUpperCase())} placeholder="e.g. AIS-2026-X7"/></Field><div className="modal-actions"><button type="button" className="btn btn-outline" onClick={() => { setJoin(false); setScannerOpen(false); }}>Cancel</button><button className="btn btn-primary" type="submit" disabled={!code.trim() || eventBusy}>{eventBusy ? "Joining…" : "Join event"} <ArrowRight size={13}/></button></div></form></Modal>}
-      {qrCreate && <Modal title="Generate an event QR code" subtitle="Enter the event code issued for a published Connect.dev event. The QR code contains only the public join URL and code." close={() => setQrCreate(false)}><Field label="Event code"><input className="input" value={qrCodeValue} onChange={event => setQrCodeValue(event.target.value.toUpperCase())} placeholder="e.g. AIS-2026-X7"/></Field>{qrCodeValue.trim() && <EventQrGenerator eventCode={qrCodeValue}/>}<div className="modal-actions"><button type="button" className="btn btn-outline" onClick={() => setQrCreate(false)}>Close</button></div></Modal>}
 
       {tourOpen && <div className="tour-backdrop"><section className="tour-dialog" role="dialog" aria-modal="true" aria-labelledby="tour-title"><div className="tour-topline"><span>CONNECT.DEV QUICK START</span><button className="icon-button" aria-label="Close guide" onClick={finishGuide}><X size={16}/></button></div><div className="tour-progress">{guideSteps.map((step,index) => <span key={step.section} className={index <= tourIndex ? "tour-progress-segment done" : "tour-progress-segment"}/>)}</div><div className="tour-step-count">STEP {tourIndex + 1} OF {guideSteps.length}</div><div className="tour-step-icon"><HelpCircle size={23}/></div><h2 id="tour-title">{activeGuide.title}</h2><p>{activeGuide.body}</p><div className="tour-section-label">WHERE TO GO <strong>{activeGuide.section}</strong></div><div className="tour-actions"><button className="btn btn-outline" onClick={finishGuide}>Skip tour</button><div className="tour-next-actions">{tourIndex > 0 && <button className="btn btn-light" onClick={() => { setTourIndex(index => index - 1); setActive(guideSteps[tourIndex - 1].section); }}><ChevronLeft size={14}/> Back</button>}<button className="btn btn-primary" onClick={nextGuideStep}>{tourIndex === guideSteps.length - 1 ? "Finish guide" : "Next step"} <ChevronRight size={14}/></button></div></div></section></div>}
 
@@ -451,7 +448,7 @@ function EmptyState({icon,title,body,action}:{icon:React.ReactNode;title:string;
   return <div className="empty-state"><div className="empty-state-icon">{icon}</div><strong>{title}</strong><p>{body}</p>{action && <div className="empty-state-actions">{action}</div>}</div>;
 }
 
-function EventCard({event,onOpen,onPublish,onGenerateQr}:{event:EventItem;onOpen:()=>void;onPublish:()=>void;onGenerateQr:()=>void}) {
+function EventCard({event,onOpen,onPublish}:{event:EventItem;onOpen:()=>void;onPublish:()=>void}) {
   return <article className="card">
     <div className="event-cover" style={{background:event.color}}><span className="event-tag">{event.category} · {event.status}</span><strong>{event.name}</strong></div>
     <p className="event-description">{event.description || "No description added."}</p>
@@ -459,8 +456,8 @@ function EventCard({event,onOpen,onPublish,onGenerateQr}:{event:EventItem;onOpen
     <div className="event-footer"><span className="event-participant-count"><Users size={12}/> {event.people} participants</span><button className="btn btn-light" onClick={onOpen}>Open <ArrowRight size={12}/></button></div>
     {event.isOwner && event.accessCode && <div className="toolbar-actions">
       <span className="section-note">Event code: <strong>{event.accessCode}</strong></span>
-      {event.status !== "DRAFT" && <button className="btn btn-outline" type="button" onClick={onGenerateQr}>QR code</button>}
       {event.status === "DRAFT" && <button className="btn btn-primary" type="button" onClick={onPublish}>Publish event</button>}
+      {event.status !== "DRAFT" && event.accessCode && <div className="event-qr-section"><div className="section-note">Event QR code · Generated automatically from this event’s unique code</div><EventQrGenerator eventCode={event.accessCode}/></div>}
     </div>}
   </article>;
 }
