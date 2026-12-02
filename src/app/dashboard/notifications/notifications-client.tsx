@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import type { Route } from "next";
 import LoadingState from "@/components/loading-state";
 import { Trash2 } from "lucide-react";
 
@@ -53,11 +54,11 @@ export default function NotificationInbox() {
   };
 
   const visible = useMemo(() => items.filter(item => filter === "ALL" || (filter === "UNREAD" ? !item.readAt : Boolean(item.readAt))), [items, filter]);
-  const notificationHref = (item: NotificationItem) => {
-    if (item.type.includes("REQUEST") || item.entityType === "CONNECTION_REQUEST") return "/dashboard?section=requests";
-    if (item.type.includes("MUTUAL")) return "/dashboard?section=matches";
-    if (item.type.includes("EVENT") && item.entityId) return "/dashboard/events/" + item.entityId + "/welcome";
-    return "/dashboard";
+  const notificationHref = (item: NotificationItem): Route => {
+    if (item.type.includes("REQUEST") || item.entityType === "CONNECTION_REQUEST") return "/dashboard?section=requests" as Route;
+    if (item.type.includes("MUTUAL")) return "/dashboard?section=matches" as Route;
+    if (item.type.includes("EVENT") && item.entityId) return ("/dashboard/events/" + item.entityId + "/welcome") as Route;
+    return "/dashboard" as Route;
   };
   const groups = useMemo(() => visible.reduce<Record<string, NotificationItem[]>>((result, item) => {
     const date = new Date(item.createdAt); const today = new Date();
