@@ -23,10 +23,14 @@ const profileSchema = z.object({
 export async function GET() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
-  const profile = await prisma.profile.findUnique({
-    where: { userId: user.id },
-    include: { skills: true, interests: true, links: true },
-  });
+  const [profile, connections, eventsAttended] = await Promise.all([
+    prisma.profile.findUnique({
+      where: { userId: user.id },
+      include: { skills: true, interests: true, links: true },
+    }),
+    prisma.connection.count({ where: { status: "ACTIVE", OR: [{ userLowId: user.id }, { userHighId: user.id }] } }),
+    prisma.eventParticipation.count({ where: { userId: user.id, status: "ACTIVE" } }),
+  ]);
   return NextResponse.json({
     profile: profile ? {
       displayName: profile.displayName,
@@ -40,7 +44,8 @@ export async function GET() {
       skills: profile.skills.map(item => item.name),
       interests: profile.interests.map(item => item.name),
       links: profile.links.map(({ platform, url }) => ({ platform, url })),
-    } : null,
+      networkOverview: { connections, eventsAttended },
+    } : { networkOverview: { connections, eventsAttended } },
   });
 }
 
