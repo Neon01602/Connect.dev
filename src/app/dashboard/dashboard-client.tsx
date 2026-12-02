@@ -442,7 +442,7 @@ export default function DashboardClient({ userName, userId }: { userName: string
           <div className="mobile-brand"><span className="brand-mark">c.</span><strong>connect<span>.dev</span></strong></div>
           <div className="search"><Search size={15} className="search-icon"/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search your events..."/></div>
           <div className="top-actions">
-            <button className="icon-button help-icon" aria-label="Open guided tour" onClick={() => openGuide()}><HelpCircle size={17}/></button>
+            <button className="icon-button help-icon" aria-label="Open guided tour" onClick={() => openGuide()}><HelpCircle size={17}/></button>\n            <button className="icon-button mobile-menu-button" aria-label="Open more sections" aria-expanded={mobileMore} onClick={() => setMobileMore(value => !value)}><Menu size={17}/></button>
             <button className="icon-button" aria-label="Notifications" onClick={() => router.push("/dashboard/notifications" as Route)}><Bell size={16}/></button>
             <div className="avatar">{initials}</div>
           </div>
@@ -526,7 +526,7 @@ export default function DashboardClient({ userName, userId }: { userName: string
           const Icon = item.icon;
           return <button key={label} className={active === label ? "mobile-nav-item active" : "mobile-nav-item"} onClick={() => selectSection(label)}><Icon size={19}/><span>{label === "Mutual matches" ? "Matches" : label === "Connection requests" ? "Requests" : label === "My profile" ? "Profile" : label}</span></button>;
         })}
-        <button className={mobileMore ? "mobile-nav-item active" : "mobile-nav-item"} onClick={() => setMobileMore(value => !value)}><Menu size={19}/><span>More</span></button>
+        
       </nav>
       {mobileMore && <div className="mobile-more-backdrop" onClick={() => setMobileMore(false)}><div className="mobile-more-sheet" onClick={event => event.stopPropagation()}><div className="mobile-sheet-heading"><strong>More sections</strong><button className="icon-button" onClick={() => setMobileMore(false)}><X size={16}/></button></div>{navigation.filter(item => !primaryMobile.includes(item.label)).map(({label,icon:Icon}) => <button key={label} className="mobile-more-link" onClick={() => selectSection(label)}><Icon size={17}/>{label}<ChevronRight size={15}/></button>)}<button className="mobile-more-link" onClick={() => openGuide(active)}><HelpCircle size={17}/>Guided tour & help<ChevronRight size={15}/></button></div></div>}
 
