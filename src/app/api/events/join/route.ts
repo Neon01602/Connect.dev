@@ -13,7 +13,7 @@ export async function POST(request: Request) {
   try {
     const { code } = z.object({ code: z.string().trim().min(4).max(32) }).parse(await request.json());
     const event = await prisma.event.findUnique({ where: { accessCodeHash: hashAccessCode(code) } });
-    if (!event || event.status !== "PUBLISHED" || event.joiningStatus !== "OPEN") {
+    if (!event || !["PUBLISHED","LIVE"].includes(event.status) || event.joiningStatus !== "OPEN") {
       return NextResponse.json({ error: "No published event is currently accepting this code." }, { status: 404 });
     }
     if (event.joiningPermission !== "CODE") {
