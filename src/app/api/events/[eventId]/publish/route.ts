@@ -20,7 +20,7 @@ export async function POST(_request: Request, context: { params: Promise<{ event
   const published = await prisma.$transaction(async tx => {
     const updated = await tx.event.update({
       where: { id: event.id },
-      data: { status: "PUBLISHED", publishedAt: new Date(), joiningStatus: "OPEN" },
+      data: { status: "PUBLISHED", publishedAt: new Date() },
     });
     await tx.eventParticipation.upsert({
       where: { eventId_userId: { eventId: event.id, userId: user.id } },
