@@ -26,7 +26,7 @@ export default function PublicProfile() {
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
+    setLoading(true); setError(""); setProfile(null);
     fetch("/api/people/" + params.userId, { cache: "no-store" })
       .then(async response => {
         const data = await response.json();
