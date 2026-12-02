@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { EventQrGenerator, EventQrScanner } from "@/components/event-qr-tools";
 import {
   ArrowRight, Bell, CalendarDays, ChevronLeft, ChevronRight, Compass,
   ContactRound, Handshake, HelpCircle, LayoutDashboard, MapPin, Menu, Plus,
-  Search, Settings, Sparkles, Ticket, Users, X
+  Search, Settings, Sparkles, Ticket, Users, X, LogOut, QrCode, ScanLine
 } from "lucide-react";
 
 type EventItem = {
@@ -35,6 +37,7 @@ const guideSteps = [
 ];
 
 export default function DashboardClient({ userName, userId }: { userName: string; userId: string }) {
+  const router = useRouter();
   const initials = userName.split(/\\s+/).map(part => part[0]).slice(0, 2).join("").toUpperCase() || "U";
   const [active, setActive] = useState("Home");
   const [events, setEvents] = useState<EventItem[]>([]);
@@ -50,6 +53,10 @@ export default function DashboardClient({ userName, userId }: { userName: string
   const [date, setDate] = useState("");
   const [place, setPlace] = useState("");
   const [code, setCode] = useState("");
+  const [scannerOpen, setScannerOpen] = useState(false);
+  const [qrCreate, setQrCreate] = useState(false);
+  const [qrCodeValue, setQrCodeValue] = useState("");
+  const [loggingOut, setLoggingOut] = useState(false);
 
   useEffect(() => {
     const key = "connectdev-guide-seen-" + userId;
@@ -101,6 +108,26 @@ export default function DashboardClient({ userName, userId }: { userName: string
     setActive("Events");
     setName(""); setDescription(""); setDate(""); setPlace("");
     toast("Draft preview added for this session. Saving events to your account is the next backend integration.");
+  };
+
+  const handleLogout = async () => {
+    if (loggingOut) return;
+    setLoggingOut(true);
+    try {
+      const response = await fetch("/api/auth/logout", { method: "POST" });
+      if (!response.ok) throw new Error("Unable to end the session.");
+      router.replace("/login");
+      router.refresh();
+    } catch {
+      setLoggingOut(false);
+      toast("Could not log out. Please try again.");
+    }
+  };
+
+  const handleScannedCode = (detectedCode: string) => {
+    setCode(detectedCode);
+    setScannerOpen(false);
+    toast("QR code detected. Review the event code and continue.");
   };
 
   const selectSection = (section: string) => {
@@ -164,7 +191,7 @@ export default function DashboardClient({ userName, userId }: { userName: string
 
           {active === "Events" && (
             <>
-              <div className="section-head events-toolbar"><div><div className="section-title">Your events</div><div className="section-note">Events you have created or joined. Your event activity starts empty.</div></div><div className="toolbar-actions"><button className="btn btn-outline" onClick={() => setJoin(true)}><Ticket size={14}/> Join event</button><button className="btn btn-primary" onClick={() => setCreate(true)}><Plus size={14}/> Create event</button></div></div>
+              <div className="section-head events-toolbar"><div><div className="section-title">Your events</div><div className="section-note">Events you have created or joined. Your event activity starts empty.</div></div><div className="toolbar-actions"><button className="btn btn-outline" onClick={() => { setQrCodeValue(""); setQrCreate(true); }}><QrCode size={14}/> Generate QR</button><button className="btn btn-outline" onClick={() => setJoin(true)}><ScanLine size={14}/> Scan / Join</button><button className="btn btn-primary" onClick={() => setCreate(true)}><Plus size={14}/> Create event</button></div></div>
               {filtered.length ? <div className="event-grid">{filtered.map(event => <EventCard key={event.id} event={event} onOpen={() => toast("The event workspace will open when event persistence and event details are connected.")}/>)}</div> : <div className="card"><EmptyState icon={<CalendarDays size={24}/>} title={query ? "No matching events" : "No events to show yet"} body={query ? "Try a different search term." : "When you create an event or join one with an event code, it will appear here. Nothing is added automatically."} action={<><button className="btn btn-primary" onClick={() => setCreate(true)}><Plus size={13}/> Create your first event</button><button className="btn btn-outline" onClick={() => setJoin(true)}><Ticket size={13}/> Join with code</button></>}/></div>}
             </>
           )}
@@ -175,7 +202,11 @@ export default function DashboardClient({ userName, userId }: { userName: string
           {active === "Connections" && <div className="card"><EmptyState icon={<Handshake size={24}/>} title="Your connections will appear here" body="When you send a connection request and the other person accepts it, your connection will be listed here."/></div>}
 
           {active === "My profile" && <div className="profile-layout"><section className="card"><div className="profile-header"><div className="avatar profile-avatar">{initials}</div><div><div className="section-title">{userName}</div><div className="section-note">Your universal Connect.dev profile</div></div></div><div className="field"><label>Display name</label><input className="input" value={userName} readOnly/></div><div className="field"><label>Professional headline</label><input className="input" placeholder="Add a professional headline" disabled/></div><div className="field"><label>Organisation</label><input className="input" placeholder="Add your organisation" disabled/></div><div className="field"><label>Location</label><input className="input" placeholder="Add your location" disabled/></div><div className="field"><label>About</label><textarea className="input" placeholder="Tell people a little about yourself" disabled/></div><p className="profile-coming-soon">Profile editing will be enabled when profile update APIs are connected.</p></section><section className="card"><div className="section-title">Your interests</div><p className="section-note">No interests added yet.</p><div className="profile-empty-note">Your universal profile starts with only the name you provided during registration. Event-specific questionnaire answers stay separate.</div></section></div>}
-          {active === "Settings" && <div className="card"><EmptyState icon={<Settings size={24}/>} title="Your settings" body="Account, privacy, notification and security controls will be available here as they are implemented. Your account is using its default settings for now."/></div>}
+          {active === "Settings" && <div className="settings-layout">
+            <section className="card"><div className="section-title">Account & security</div><p className="section-note">Manage the account you use across all Connect.dev events.</p><div className="settings-row"><div><strong>Signed in as</strong><p>{userName}</p></div><span className="pill">Personal account</span></div><div className="settings-row"><div><strong>Password & email</strong><p>Update credentials and verification status.</p></div><span className="section-note">Account controls coming next</span></div></section>
+            <section className="card"><div className="section-title">Privacy & visibility</div><p className="section-note">Your email and private information are not shown to other participants by default.</p><div className="settings-row"><div><strong>Profile discoverability</strong><p>Control whether other event participants can discover your profile.</p></div><span className="section-note">Default settings</span></div><div className="settings-row"><div><strong>Profile field visibility</strong><p>Choose which profile details and links are visible.</p></div><span className="section-note">Controls coming next</span></div></section>
+            <section className="card settings-danger"><div><div className="section-title">Session</div><p className="section-note">End your current Connect.dev session on this device.</p></div><button className="btn btn-danger" onClick={handleLogout} disabled={loggingOut}><LogOut size={14}/>{loggingOut ? "Logging out…" : "Log out"}</button></section>
+          </div>}
         </div>
       </main>
 
@@ -190,7 +221,8 @@ export default function DashboardClient({ userName, userId }: { userName: string
       {mobileMore && <div className="mobile-more-backdrop" onClick={() => setMobileMore(false)}><div className="mobile-more-sheet" onClick={event => event.stopPropagation()}><div className="mobile-sheet-heading"><strong>More sections</strong><button className="icon-button" onClick={() => setMobileMore(false)}><X size={16}/></button></div>{navigation.filter(item => !primaryMobile.includes(item.label)).map(({label,icon:Icon}) => <button key={label} className="mobile-more-link" onClick={() => selectSection(label)}><Icon size={17}/>{label}<ChevronRight size={15}/></button>)}<button className="mobile-more-link" onClick={() => openGuide(active)}><HelpCircle size={17}/>Guided tour & help<ChevronRight size={15}/></button></div></div>}
 
       {create && <Modal title="Create an event" subtitle="Start with the basics. You can add branding, agenda, questionnaire and matching preferences as the event builder is completed." close={() => setCreate(false)}><form onSubmit={createEvent}><Field label="Event name *"><input className="input" required value={name} onChange={event => setName(event.target.value)} placeholder="Name your event"/></Field><Field label="Description"><textarea className="input" value={description} onChange={event => setDescription(event.target.value)} placeholder="What is this event about?"/></Field><Field label="Start date"><input className="input" type="date" value={date} onChange={event => setDate(event.target.value)}/></Field><Field label="Venue / location"><input className="input" value={place} onChange={event => setPlace(event.target.value)} placeholder="City, venue or online"/></Field><div className="modal-actions"><button type="button" className="btn btn-outline" onClick={() => setCreate(false)}>Cancel</button><button className="btn btn-primary" type="submit">Preview draft <ArrowRight size={13}/></button></div></form></Modal>}
-      {join && <Modal title="Join an event" subtitle="Enter the unique event code shared by the event creator. QR joining will be added to this flow." close={() => setJoin(false)}><form onSubmit={event => { event.preventDefault(); setJoin(false); toast("Event-code validation is not connected yet. Your account remains unchanged."); }}><Field label="Event code"><input className="input" value={code} onChange={event => setCode(event.target.value.toUpperCase())} placeholder="Enter event code"/></Field><div className="modal-actions"><button type="button" className="btn btn-outline" onClick={() => setJoin(false)}>Cancel</button><button className="btn btn-primary" type="submit" disabled={!code.trim()}>Continue <ArrowRight size={13}/></button></div></form></Modal>}
+      {join && <Modal title="Join an event" subtitle="Scan the event QR code or enter the unique event code. The code is not submitted until you continue." close={() => { setJoin(false); setScannerOpen(false); }}><div className="toolbar-actions"><button type="button" className="btn btn-outline" onClick={() => setScannerOpen(value => !value)}><ScanLine size={14}/>{scannerOpen ? "Hide scanner" : "Scan QR code"}</button></div>{scannerOpen && <EventQrScanner onDetected={handleScannedCode} onClose={() => setScannerOpen(false)}/>}<form onSubmit={event => { event.preventDefault(); setJoin(false); setScannerOpen(false); toast("Event-code validation is not connected yet. Your account remains unchanged."); }}><Field label="Event code"><input className="input" value={code} onChange={event => setCode(event.target.value.toUpperCase())} placeholder="e.g. AIS-2026-X7"/></Field><div className="modal-actions"><button type="button" className="btn btn-outline" onClick={() => { setJoin(false); setScannerOpen(false); }}>Cancel</button><button className="btn btn-primary" type="submit" disabled={!code.trim()}>Continue <ArrowRight size={13}/></button></div></form></Modal>}
+      {qrCreate && <Modal title="Generate an event QR code" subtitle="Enter the event code issued for a published Connect.dev event. The QR code contains only the public join URL and code." close={() => setQrCreate(false)}><Field label="Event code"><input className="input" value={qrCodeValue} onChange={event => setQrCodeValue(event.target.value.toUpperCase())} placeholder="e.g. AIS-2026-X7"/></Field>{qrCodeValue.trim() && <EventQrGenerator eventCode={qrCodeValue}/>}<div className="modal-actions"><button type="button" className="btn btn-outline" onClick={() => setQrCreate(false)}>Close</button></div></Modal>}
 
       {tourOpen && <div className="tour-backdrop"><section className="tour-dialog" role="dialog" aria-modal="true" aria-labelledby="tour-title"><div className="tour-topline"><span>CONNECT.DEV QUICK START</span><button className="icon-button" aria-label="Close guide" onClick={finishGuide}><X size={16}/></button></div><div className="tour-progress">{guideSteps.map((step,index) => <span key={step.section} className={index <= tourIndex ? "tour-progress-segment done" : "tour-progress-segment"}/>)}</div><div className="tour-step-count">STEP {tourIndex + 1} OF {guideSteps.length}</div><div className="tour-step-icon"><HelpCircle size={23}/></div><h2 id="tour-title">{activeGuide.title}</h2><p>{activeGuide.body}</p><div className="tour-section-label">WHERE TO GO <strong>{activeGuide.section}</strong></div><div className="tour-actions"><button className="btn btn-outline" onClick={finishGuide}>Skip tour</button><div className="tour-next-actions">{tourIndex > 0 && <button className="btn btn-light" onClick={() => { setTourIndex(index => index - 1); setActive(guideSteps[tourIndex - 1].section); }}><ChevronLeft size={14}/> Back</button>}<button className="btn btn-primary" onClick={nextGuideStep}>{tourIndex === guideSteps.length - 1 ? "Finish guide" : "Next step"} <ChevronRight size={14}/></button></div></div></section></div>}
 
