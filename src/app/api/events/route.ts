@@ -39,8 +39,10 @@ export async function GET(request: Request) {
     });
     return NextResponse.json({
       events: events.map(event => {
-        const { accessCodeHash: _hash, qrPayload, ...safeEvent } = event;
-        return { ...safeEvent, accessCode: event.createdById === user.id ? qrPayload : null };
+        const safeEvent = { ...event };
+        delete safeEvent.accessCodeHash;
+        delete safeEvent.qrPayload;
+        return { ...safeEvent, accessCode: event.createdById === user.id ? event.qrPayload : null };
       }),
     });
   }
@@ -51,7 +53,12 @@ export async function GET(request: Request) {
     take: 50,
   });
   return NextResponse.json({
-    events: events.map(({ accessCodeHash: _hash, qrPayload: _payload, ...event }) => event),
+    events: events.map(event => {
+      const safeEvent = { ...event };
+      delete safeEvent.accessCodeHash;
+      delete safeEvent.qrPayload;
+      return safeEvent;
+    }),
   });
 }
 
@@ -71,7 +78,9 @@ export async function POST(request: Request) {
       },
       include: { _count: { select: { participations: true } } },
     });
-    const { accessCodeHash: _hash, qrPayload: _payload, ...safeEvent } = event;
+    const safeEvent = { ...event };
+    delete safeEvent.accessCodeHash;
+    delete safeEvent.qrPayload;
     return NextResponse.json({ event: { ...safeEvent, accessCode: eventCode } }, { status: 201 });
   } catch (error) {
     if (error instanceof z.ZodError) return NextResponse.json({ error: error.issues[0]?.message || "Invalid event." }, { status: 400 });
