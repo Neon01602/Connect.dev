@@ -14,6 +14,8 @@ const profileSchema = z.object({
   interests: z.array(z.string().trim().min(1).max(60)).max(30).default([]),
   recentWorks: z.array(z.string().trim().min(1).max(180)).max(20).default([]),
   achievements: z.array(z.string().trim().min(1).max(180)).max(20).default([]),
+  discoverable: z.boolean().optional(),
+  emailVisible: z.boolean().optional(),
   links: z.array(z.object({
     platform: z.string().trim().min(1).max(40),
     url: z.url(),
@@ -39,6 +41,8 @@ export async function GET() {
       location: profile.location || "",
       about: profile.about || "",
       avatarUrl: profile.avatarUrl || "",
+      discoverable: profile.discoverable,
+      emailVisible: profile.emailVisible,
       recentWorks: profile.recentWorks,
       achievements: profile.achievements,
       skills: profile.skills.map(item => item.name),
@@ -66,6 +70,8 @@ export async function PATCH(request: Request) {
         avatarUrl: input.avatarUrl || null,
         recentWorks: input.recentWorks,
         achievements: input.achievements,
+        ...(input.discoverable !== undefined ? { discoverable: input.discoverable } : {}),
+        ...(input.emailVisible !== undefined ? { emailVisible: input.emailVisible } : {}),
       },
       update: {
         displayName: input.displayName,
@@ -76,6 +82,8 @@ export async function PATCH(request: Request) {
         avatarUrl: input.avatarUrl || null,
         recentWorks: input.recentWorks,
         achievements: input.achievements,
+        ...(input.discoverable !== undefined ? { discoverable: input.discoverable } : {}),
+        ...(input.emailVisible !== undefined ? { emailVisible: input.emailVisible } : {}),
       },
       select: { id: true },
     });
