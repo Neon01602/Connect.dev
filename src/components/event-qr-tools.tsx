@@ -7,7 +7,7 @@ import { BrowserQRCodeReader } from "@zxing/browser";
 function extractEventCode(value: string) {
   try {
     const url = new URL(value);
-    const code = url.searchParams.get("code") || url.pathname.match(/\/join\/([^/]+)/)?.[1];
+    const code = url.searchParams.get("code") || url.searchParams.get("join") || url.pathname.match(/\/join\/([^/]+)/)?.[1];
     return code?.trim().toUpperCase() || null;
   } catch {
     const match = value.match(/^[A-Z0-9]+(?:-[A-Z0-9]+){1,3}$/i);
