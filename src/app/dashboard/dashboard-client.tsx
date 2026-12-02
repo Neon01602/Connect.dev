@@ -32,6 +32,15 @@ type ProfileForm = {
   about: string; avatarUrl: string; recentWorks: string; achievements: string;
   skills: string; interests: string; links: string;
 };
+type NetworkMutual = {
+  userId: string; displayName: string; headline: string; organisation: string;
+  location: string; avatarUrl: string | null; skills: string[]; interests: string[];
+  score: number; reasons: string[]; eventId: string; eventName: string;
+};
+type NetworkPerson = { id: string; displayName: string; headline: string; organisation?: string; location?: string; avatarUrl: string | null };
+type NetworkRequest = { id: string; message: string | null; createdAt: string; person: NetworkPerson; event: { id: string; name: string } };
+type NetworkConnection = { id: string; connectedAt: string; person: NetworkPerson; event: { id: string; name: string } };
+type NetworkData = { mutuals: NetworkMutual[]; incomingRequests: NetworkRequest[]; outgoingRequests: NetworkRequest[]; connections: NetworkConnection[] };
 const emptyProfile: ProfileData = {
   displayName: "", designation: "", organisation: "", location: "", about: "",
   avatarUrl: "", recentWorks: [], achievements: [], skills: [], interests: [], links: [],
@@ -93,6 +102,9 @@ export default function DashboardClient({ userName, userId }: { userName: string
   const [profileEditorOpen, setProfileEditorOpen] = useState(false);
   const [profileLoading, setProfileLoading] = useState(true);
   const [profileSaving, setProfileSaving] = useState(false);
+  const [network, setNetwork] = useState<NetworkData>({ mutuals: [], incomingRequests: [], outgoingRequests: [], connections: [] });
+  const [networkLoading, setNetworkLoading] = useState(true);
+  const [networkBusy, setNetworkBusy] = useState(false);
 
   const mapEvent = useCallback((event: EventApiRecord): EventItem => ({
     id: event.id, name: event.name, category: event.category,
@@ -138,6 +150,26 @@ export default function DashboardClient({ userName, userId }: { userName: string
       .finally(() => { if (!cancelled) setProfileLoading(false); });
     return () => { cancelled = true; };
   }, [userName]);
+
+  const refreshNetwork = useCallback(async () => {
+    const response = await fetch("/api/network", { cache: "no-store" });
+    if (!response.ok) throw new Error("Unable to load your network.");
+    const data = await response.json() as NetworkData;
+    setNetwork(data);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/network", { cache: "no-store" })
+      .then(async response => {
+        if (!response.ok) throw new Error("Unable to load your network.");
+        return response.json() as Promise<NetworkData>;
+      })
+      .then(data => { if (!cancelled) setNetwork(data); })
+      .catch(() => { if (!cancelled) setNotice("Your network could not be loaded. Please refresh the page."); })
+      .finally(() => { if (!cancelled) setNetworkLoading(false); });
+    return () => { cancelled = true; };
+  }, []);
 
   useEffect(() => {
     const incomingCode = searchParams.get("join");
@@ -223,6 +255,40 @@ export default function DashboardClient({ userName, userId }: { userName: string
     } catch (error) {
       toast(error instanceof Error ? error.message : "Unable to join this event.");
     } finally { setEventBusy(false); }
+  };
+
+  const sendConnectionRequest = async (receiverId: string, eventId: string) => {
+    if (networkBusy) return;
+    setNetworkBusy(true);
+    try {
+      const response = await fetch("/api/connections/requests", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ receiverId, eventId }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Unable to send request.");
+      await refreshNetwork();
+      toast("Connection request sent.");
+    } catch (error) {
+      toast(error instanceof Error ? error.message : "Unable to send request.");
+    } finally { setNetworkBusy(false); }
+  };
+
+  const updateConnectionRequest = async (requestId: string, action: "ACCEPT" | "DECLINE" | "WITHDRAW") => {
+    if (networkBusy) return;
+    setNetworkBusy(true);
+    try {
+      const response = await fetch("/api/connections/requests/" + requestId, {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Unable to update request.");
+      await refreshNetwork();
+      toast(action === "ACCEPT" ? "Connection established." : "Request updated.");
+    } catch (error) {
+      toast(error instanceof Error ? error.message : "Unable to update request.");
+    } finally { setNetworkBusy(false); }
   };
 
   const publishEvent = async (eventId: string) => {
@@ -352,8 +418,14 @@ export default function DashboardClient({ userName, userId }: { userName: string
                 <div className="welcome-art"><div className="welcome-orbit orbit-one"/><div className="welcome-orbit orbit-two"/><div className="welcome-center"><Users size={31}/></div><span className="welcome-dot dot-one"/><span className="welcome-dot dot-two"/><span className="welcome-dot dot-three"/></div>
               </section>
               <div className="home-columns">
-                <section className="card"><div className="section-head section-head-tight"><div><div className="section-title">Your events</div><div className="section-note">Events you create or join will appear here.</div></div><button className="btn btn-light" onClick={() => setActive("Events")}>View events <ArrowRight size={13}/></button></div><EmptyState icon={<CalendarDays size={22}/>} title="No events yet" body="Create your first event or join one using an event code." action={<><button className="btn btn-primary" onClick={() => setCreate(true)}><Plus size={13}/> Create event</button><button className="btn btn-outline" onClick={() => setJoin(true)}><Ticket size={13}/> Join event</button></>}/></section>
-                <section className="card"><div className="section-title">Your network</div><div className="section-note">People you connect with will be listed here.</div><EmptyState icon={<Handshake size={22}/>} title="Your network is waiting" body="Join an event, discover relevant participants and send a connection request."/></section>
+                <section className="card home-panel">
+                  <div className="section-head section-head-tight"><div><div className="section-title">Your events</div><div className="section-note">{events.length} event{events.length === 1 ? "" : "s"} created or joined</div></div><button className="btn btn-light" onClick={() => setActive("Events")}>View all <ArrowRight size={13}/></button></div>
+                  {events.length ? <div className="home-event-list">{events.slice(0, 3).map(event => <button key={event.id} className="home-event-row" onClick={() => setActive("Events")}><span className="home-event-icon"><CalendarDays size={16}/></span><span className="home-event-copy"><strong>{event.name}</strong><small>{event.date} · {event.people} participants</small></span><ArrowRight size={14}/></button>)}</div> : <EmptyState icon={<CalendarDays size={22}/>} title="No events yet" body="Create your first event or join one using an event code." action={<><button className="btn btn-primary" onClick={() => setCreate(true)}><Plus size={13}/> Create event</button><button className="btn btn-outline" onClick={() => setJoin(true)}><Ticket size={13}/> Join event</button></>}/>}
+                </section>
+                <section className="card home-panel">
+                  <div className="section-head section-head-tight"><div><div className="section-title">Your network</div><div className="section-note">{network.connections.length} accepted connection{network.connections.length === 1 ? "" : "s"}</div></div><button className="btn btn-light" onClick={() => setActive("Connections")}>View <ArrowRight size={13}/></button></div>
+                  {network.connections.length ? <div className="home-network-list">{network.connections.slice(0, 3).map(item => <PersonRow key={item.id} person={item.person} detail={item.event.name}/>)}</div> : <EmptyState icon={<Handshake size={22}/>} title="Your network is waiting" body="Find relevant event participants and send a request. Connections appear here after acceptance." action={<button className="btn btn-outline" onClick={() => setActive("Discover people")}>Discover people</button>}/>}
+                </section>
               </div>
               <div className="guide-nudge"><div className="guide-nudge-icon"><HelpCircle size={18}/></div><div><strong>New to Connect.dev?</strong><p>Take a short guided tour to learn what each section does and where to start.</p></div><button className="btn btn-light" onClick={() => openGuide("Home")}>Start guide <ArrowRight size={13}/></button></div>
             </>
@@ -366,10 +438,16 @@ export default function DashboardClient({ userName, userId }: { userName: string
             </>
           )}
 
-          {active === "Discover people" && <div className="card"><EmptyState icon={<Compass size={24}/>} title="No recommendations yet" body="Discover people becomes useful after you join an event and complete its questionnaire and networking intentions. Recommendations will be based on that event context." action={<button className="btn btn-primary" onClick={() => setActive("Events")}>Find an event <ArrowRight size={13}/></button>}/></div>}
-          {active === "Connection requests" && <div className="card"><EmptyState icon={<ContactRound size={24}/>} title="No connection requests" body="Requests you receive from other participants will appear here. You decide whether to accept or decline each one."/></div>}
-          {active === "Mutual matches" && <div className="card"><EmptyState icon={<Sparkles size={24}/>} title="No mutual matches yet" body="Mutual matches are relevance signals from shared event participation, not confirmed connections. Join an event to get started."/></div>}
-          {active === "Connections" && <div className="card"><EmptyState icon={<Handshake size={24}/>} title="Your connections will appear here" body="When you send a connection request and the other person accepts it, your connection will be listed here."/></div>}
+          {active === "Discover people" && <section className="network-section">
+            <div className="section-head"><div><div className="section-title">People relevant to you</div><div className="section-note">Matches are calculated from shared active events, skills, interests and organisation.</div></div><span className="pill">{network.mutuals.length} matches</span></div>
+            {networkLoading ? <div className="card"><EmptyState icon={<Compass size={24}/>} title="Finding relevant people…" body="Loading participants and matching signals."/></div> : network.mutuals.length ? <div className="people-grid">{network.mutuals.map(person => <article className="card person-card" key={person.userId}><div className="person-card-top"><PersonAvatar person={person}/><div className="person-card-identity"><strong>{person.displayName}</strong><small>{person.headline || person.organisation || person.location || "Connect.dev participant"}</small></div><span className="match-score">{person.score}%</span></div><div className="match-context"><span className="match-event">{person.eventName}</span>{person.reasons.map(reason => <span key={reason} className="match-reason">{reason}</span>)}</div><button className="btn btn-primary" disabled={networkBusy} onClick={() => sendConnectionRequest(person.userId, person.eventId)}> <Handshake size={14}/> Send connection request</button></article>)}</div> : <div className="card"><EmptyState icon={<Compass size={24}/>} title="No relevant matches yet" body="Join an event with other active participants and add skills or interests to your profile. Matching signals appear when there is meaningful overlap." action={<button className="btn btn-primary" onClick={() => setActive("My profile")}>Complete your profile</button>}/></div>}
+          </section>}
+          {active === "Connection requests" && <div className="network-section">
+            <section className="card"><div className="section-title">Received requests</div><div className="section-note">Accepting a request creates a persistent connection.</div>{networkLoading ? <p className="section-note">Loading requests…</p> : network.incomingRequests.length ? network.incomingRequests.map(item => <div className="request-row" key={item.id}><PersonRow person={item.person} detail={"From " + item.event.name}/><div className="request-actions"><button className="btn btn-primary" disabled={networkBusy} onClick={() => updateConnectionRequest(item.id,"ACCEPT")}>Accept</button><button className="btn btn-outline" disabled={networkBusy} onClick={() => updateConnectionRequest(item.id,"DECLINE")}>Decline</button></div></div>) : <EmptyState icon={<ContactRound size={22}/>} title="No incoming requests" body="New requests from event participants will appear here."/ >}</section>
+            <section className="card"><div className="section-title">Sent requests</div>{network.outgoingRequests.length ? network.outgoingRequests.map(item => <div className="request-row" key={item.id}><PersonRow person={item.person} detail={"Waiting for response · " + item.event.name}/><button className="btn btn-outline" disabled={networkBusy} onClick={() => updateConnectionRequest(item.id,"WITHDRAW")}>Withdraw</button></div>) : <p className="section-note">You have no pending outgoing requests.</p>}</section>
+          </div>}
+          {active === "Mutual matches" && <div className="card"><div className="section-head"><div><div className="section-title">Mutual matches</div><div className="section-note">A relevance signal, not a confirmed connection. Send a request to connect.</div></div><span className="pill">{network.mutuals.length}</span></div>{network.mutuals.length ? <div className="people-grid">{network.mutuals.map(person => <article className="person-card person-card-compact" key={person.userId}><div className="person-card-top"><PersonAvatar person={person}/><div className="person-card-identity"><strong>{person.displayName}</strong><small>{person.headline || person.organisation || "Event participant"}</small></div><span className="match-score">{person.score}%</span></div><div className="match-context"><span className="match-event">{person.eventName}</span>{person.reasons.slice(0,3).map(reason=><span className="match-reason" key={reason}>{reason}</span>)}</div><button className="btn btn-primary" disabled={networkBusy} onClick={() => sendConnectionRequest(person.userId,person.eventId)}>Send request</button></article>)}</div> : <EmptyState icon={<Sparkles size={24}/>} title="No mutual matches yet" body="Add skills and interests, then join an event with other participants to discover relevant people."/ >}</div>}
+          {active === "Connections" && <div className="card"><div className="section-head"><div><div className="section-title">Your connections</div><div className="section-note">Accepted connections stay in your network after an event ends.</div></div><span className="pill">{network.connections.length}</span></div>{network.connections.length ? <div className="connections-list">{network.connections.map(item => <div className="connection-row" key={item.id}><PersonRow person={item.person} detail={"Connected via " + item.event.name}/><span className="connection-date">{new Date(item.connectedAt).toLocaleDateString()}</span></div>)}</div> : <EmptyState icon={<Handshake size={24}/>} title="Your connections will appear here" body="When a recipient accepts your connection request, the connection is saved here."/ >}</div>}
 
           {active === "My profile" && <div className="profile-layout">
             <section className="card">
@@ -460,6 +538,13 @@ function EventCard({event,onOpen,onPublish}:{event:EventItem;onOpen:()=>void;onP
       {event.status !== "DRAFT" && event.accessCode && <div className="event-qr-section"><div className="section-note">Event QR code · Generated automatically from this event’s unique code</div><EventQrGenerator eventCode={event.accessCode}/></div>}
     </div>}
   </article>;
+}
+
+function PersonAvatar({person}:{person:NetworkPerson | NetworkMutual}) {
+  return <span className="person-avatar" style={person.avatarUrl ? { backgroundImage: "url(" + person.avatarUrl + ")" } : undefined}>{!person.avatarUrl && person.displayName.split(/\\s+/).map(part => part[0]).slice(0,2).join("").toUpperCase()}</span>;
+}
+function PersonRow({person,detail}:{person:NetworkPerson;detail:string}) {
+  return <div className="person-row"><PersonAvatar person={person}/><span className="person-row-copy"><strong>{person.displayName}</strong><small>{detail}</small></span></div>;
 }
 
 function Field({label,children}:{label:string;children:React.ReactNode}) {
