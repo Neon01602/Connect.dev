@@ -411,7 +411,7 @@ export default function DashboardClient({ userName, userId }: { userName: string
     setMobileMore(false);
   };
 
-  const primaryMobile = ["Home", "Events", "Discover people", "My profile"];
+  const primaryMobile = ["Home", "Events", "Mutual matches", "Connection requests", "My profile"];
   const activeGuide = guideSteps[tourIndex];
 
   return (
@@ -520,7 +520,7 @@ export default function DashboardClient({ userName, userId }: { userName: string
         {primaryMobile.map(label => {
           const item = navigation.find(nav => nav.label === label)!;
           const Icon = item.icon;
-          return <button key={label} className={active === label ? "mobile-nav-item active" : "mobile-nav-item"} onClick={() => selectSection(label)}><Icon size={19}/><span>{label === "Discover people" ? "Discover" : label === "My profile" ? "Profile" : label}</span></button>;
+          return <button key={label} className={active === label ? "mobile-nav-item active" : "mobile-nav-item"} onClick={() => selectSection(label)}><Icon size={19}/><span>{label === "Mutual matches" ? "Matches" : label === "Connection requests" ? "Requests" : label === "My profile" ? "Profile" : label}</span></button>;
         })}
         <button className={mobileMore ? "mobile-nav-item active" : "mobile-nav-item"} onClick={() => setMobileMore(value => !value)}><Menu size={19}/><span>More</span></button>
       </nav>
