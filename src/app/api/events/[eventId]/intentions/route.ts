@@ -7,7 +7,7 @@ export async function GET(_request:Request,context:{params:Promise<{eventId:stri
  const user=await getCurrentUser();if(!user)return NextResponse.json({error:"Sign in required."},{status:401});
  const {eventId}=await context.params;
  const participation=await prisma.eventParticipation.findUnique({where:{eventId_userId:{eventId,userId:user.id}},include:{intentions:{include:{intention:true}}}});
- if(!participation)return NextResponse.json({error:"Join this event first."},{status:403});
+ if(!participation||participation.status!=="ACTIVE")return NextResponse.json({error:"Active event participation required."},{status:403});
  const available=await prisma.eventIntention.findMany({where:{eventId},include:{intention:true}});
  return NextResponse.json({available:available.map(x=>x.intention),selected:participation.intentions.map(x=>x.intentionId),completedAt:participation.intentionsCompletedAt});
 }
