@@ -105,6 +105,7 @@ export default function DashboardClient({ userName, userId }: { userName: string
   const [network, setNetwork] = useState<NetworkData>({ mutuals: [], incomingRequests: [], outgoingRequests: [], connections: [] });
   const [networkLoading, setNetworkLoading] = useState(true);
   const [networkBusy, setNetworkBusy] = useState(false);
+  const [requestOverlayDismissed,setRequestOverlayDismissed]=useState(false);
   const [privacyBusy,setPrivacyBusy]=useState(false);
   const [deleteAccountOpen,setDeleteAccountOpen]=useState(false);
   const [deletePassword,setDeletePassword]=useState("");
@@ -531,6 +532,7 @@ export default function DashboardClient({ userName, userId }: { userName: string
 
       {tourOpen && <div className="tour-backdrop"><section className="tour-dialog" role="dialog" aria-modal="true" aria-labelledby="tour-title"><div className="tour-topline"><span>CONNECT.DEV QUICK START</span><button className="icon-button" aria-label="Close guide" onClick={finishGuide}><X size={16}/></button></div><div className="tour-progress">{guideSteps.map((step,index) => <span key={step.section} className={index <= tourIndex ? "tour-progress-segment done" : "tour-progress-segment"}/>)}</div><div className="tour-step-count">STEP {tourIndex + 1} OF {guideSteps.length}</div><div className="tour-step-icon"><HelpCircle size={23}/></div><h2 id="tour-title">{activeGuide.title}</h2><p>{activeGuide.body}</p><div className="tour-section-label">WHERE TO GO <strong>{activeGuide.section}</strong></div><div className="tour-actions"><button className="btn btn-outline" onClick={finishGuide}>Skip tour</button><div className="tour-next-actions">{tourIndex > 0 && <button className="btn btn-light" onClick={() => { setTourIndex(index => index - 1); setActive(guideSteps[tourIndex - 1].section); }}><ChevronLeft size={14}/> Back</button>}<button className="btn btn-primary" onClick={nextGuideStep}>{tourIndex === guideSteps.length - 1 ? "Finish guide" : "Next step"} <ChevronRight size={14}/></button></div></div></section></div>}
 
+      {!requestOverlayDismissed && network.incomingRequests[0] && <aside className="incoming-request-overlay" role="status"><button className="incoming-request-close" aria-label="Close request card" onClick={()=>setRequestOverlayDismissed(true)}>×</button><div className="journey-eyebrow">NEW CONNECTION REQUEST</div><strong>{network.incomingRequests[0].person.displayName}</strong><p>Wants to connect with you via {network.incomingRequests[0].event.name}.</p><div className="incoming-request-actions"><button className="btn btn-primary" disabled={networkBusy} onClick={()=>updateConnectionRequest(network.incomingRequests[0].id,"ACCEPT")}>Accept</button><button className="btn btn-outline" onClick={()=>router.push("/dashboard/people/"+network.incomingRequests[0].person.id)}>View profile</button></div></aside>}
       {notice && <div className="toast-message" role="status">{notice}</div>}
     </div>
   );
