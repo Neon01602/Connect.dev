@@ -7,17 +7,63 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum AccountStatus { ACTIVE SUSPENDED DELETED }
-enum EventStatus { DRAFT PUBLISHED LIVE COMPLETED CANCELLED }
-enum EventFormat { ONLINE OFFLINE HYBRID }
-enum EventVisibility { PUBLIC PRIVATE }
-enum JoiningPermission { CODE APPROVAL }
-enum JoiningStatus { NOT_YET_OPEN OPEN CLOSED }
-enum ParticipationStatus { ACTIVE LEFT REMOVED }
-enum QuestionType { SINGLE_CHOICE MULTIPLE_CHOICE DROPDOWN TEXT LONG_TEXT }
-enum QuestionnaireStatus { DRAFT PUBLISHED ARCHIVED }
-enum RequestStatus { PENDING ACCEPTED DECLINED WITHDRAWN }
-enum ConnectionStatus { ACTIVE REMOVED }
+enum AccountStatus {
+  ACTIVE
+  SUSPENDED
+  DELETED
+}
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+  LIVE
+  COMPLETED
+  CANCELLED
+}
+enum EventFormat {
+  ONLINE
+  OFFLINE
+  HYBRID
+}
+enum EventVisibility {
+  PUBLIC
+  PRIVATE
+}
+enum JoiningPermission {
+  CODE
+  APPROVAL
+}
+enum JoiningStatus {
+  NOT_YET_OPEN
+  OPEN
+  CLOSED
+}
+enum ParticipationStatus {
+  ACTIVE
+  LEFT
+  REMOVED
+}
+enum QuestionType {
+  SINGLE_CHOICE
+  MULTIPLE_CHOICE
+  DROPDOWN
+  TEXT
+  LONG_TEXT
+}
+enum QuestionnaireStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+enum RequestStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  WITHDRAWN
+}
+enum ConnectionStatus {
+  ACTIVE
+  REMOVED
+}
 
 model User {
   id                 String @id @default(uuid()) @db.Uuid
