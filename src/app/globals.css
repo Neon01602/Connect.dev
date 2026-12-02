@@ -832,3 +832,64 @@ input,textarea,select{max-width:100%}
  .landing-cta h2{font-size:20px}.landing-footer{padding:17px 18px;gap:12px;flex-wrap:wrap}
  .landing-footer>span{order:3;width:100%}.landing-footer>div{gap:12px}
 }
+
+
+/* Viewport-balanced landing sections and subtle floating visual cards */
+@media (min-width: 681px) {
+  .landing-hero-grid {
+    min-height: calc(100svh - 68px);
+    padding-top: 38px;
+    padding-bottom: 38px;
+    gap: clamp(24px, 4vw, 58px);
+  }
+  .landing-visual { min-height: min(58vh, 470px); }
+  .landing-how {
+    min-height: 100svh;
+    padding-top: clamp(38px, 7vh, 76px);
+    padding-bottom: clamp(38px, 7vh, 76px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .landing-section-heading { margin-bottom: clamp(22px, 4vh, 42px); }
+  .landing-steps article { padding: clamp(18px, 2.5vh, 28px) 20px; }
+}
+.landing-hero h1 { font-size: clamp(40px, 4.8vw, 64px); }
+.landing-hero-description { font-size: clamp(12px, 1.05vw, 14px); }
+.landing-section-heading h2 { font-size: clamp(26px, 3vw, 38px); }
+.landing-steps h3 { font-size: 13px; }
+.landing-steps p { font-size: 11px; }
+.landing-value-strip strong { font-size: 10px; }
+.landing-value-strip small { font-size: 9px; }
+.landing-event-card { animation: landing-card-float 6s ease-in-out infinite; }
+.landing-match-card { animation: landing-match-float 5.4s ease-in-out infinite; }
+.landing-float-chip { animation: landing-chip-float 4.8s ease-in-out infinite; }
+.landing-visual-glow { animation: landing-glow-pulse 7s ease-in-out infinite; }
+@keyframes landing-card-float {
+  0%,100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-12px) rotate(-1.5deg); }
+}
+@keyframes landing-match-float {
+  0%,100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-9px) rotate(1deg); }
+}
+@keyframes landing-chip-float {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+@keyframes landing-glow-pulse {
+  0%,100% { opacity: .7; transform: scale(.96); }
+  50% { opacity: 1; transform: scale(1.04); }
+}
+@media (max-width: 680px) {
+  .landing-hero-grid { padding: 40px 20px 28px; }
+  .landing-hero h1 { font-size: clamp(36px, 9vw, 48px); }
+  .landing-how { padding: 44px 20px 50px; }
+  .landing-steps h3 { font-size: 12px; }
+  .landing-steps p { font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-event-card,.landing-match-card,.landing-float-chip,.landing-visual-glow {
+    animation: none !important;
+  }
+}
