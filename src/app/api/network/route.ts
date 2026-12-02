@@ -61,8 +61,8 @@ export async function GET() {
       const interestMatch = overlapScore(ownInterests, interests);
       const sameOrganisation = Boolean(ownProfile?.organisation && profile.organisation &&
         normalise(ownProfile.organisation) === normalise(profile.organisation));
-      const skillPoints = typeof skillMatch === "object" ? skillMatch.ratio * 50 : 0;
-      const interestPoints = typeof interestMatch === "object" ? interestMatch.ratio * 40 : 0;
+      const skillPoints = typeof skillMatch === "object" ? skillMatch.ratio * 25 : 0;
+      const interestPoints = typeof interestMatch === "object" ? interestMatch.ratio * 25 : 0;
       const ownEventParticipation = ownByEvent.get(ownParticipation.eventId);
       const ownGoals = ownEventParticipation?.intentions.map(item => item.intention.code) ?? [];
       const otherGoals = other.intentions.map(item => item.intention.code);
@@ -70,9 +70,9 @@ export async function GET() {
       const ownAnswers = ownEventParticipation?.responses.flatMap(r => r.answers.flatMap(a => [a.textValue || "", ...a.selections.map(s => s.option.label)])) ?? [];
       const otherAnswers = other.responses.flatMap(r => r.answers.flatMap(a => [a.textValue || "", ...a.selections.map(s => s.option.label)]));
       const answerMatch = overlapScore(ownAnswers, otherAnswers);
-      const score = Math.round(skillPoints * 0.4 + interestPoints * 0.3 +
-        (typeof goalMatch === "object" ? goalMatch.ratio * 20 : 0) +
-        (typeof answerMatch === "object" ? answerMatch.ratio * 10 : 0) +
+      const score = Math.round(skillPoints + interestPoints +
+        (typeof goalMatch === "object" ? goalMatch.ratio * 30 : 0) +
+        (typeof answerMatch === "object" ? answerMatch.ratio * 15 : 0) +
         (sameOrganisation ? 5 : 0));
       if (score < 15) continue;
 
