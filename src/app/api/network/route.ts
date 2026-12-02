@@ -24,6 +24,8 @@ export async function GET() {
             where: { status: "ACTIVE" },
             include: {
               user: { include: { profile: { include: { skills: true, interests: true } } } },
+              intentions: { include: { intention: true } },
+              responses: { include: { answers: { include: { selections: { include: { option: true } } } } } },
             },
           },
         },
@@ -36,6 +38,11 @@ export async function GET() {
   });
   const ownSkills = ownProfile?.skills.map(item => item.name) ?? [];
   const ownInterests = ownProfile?.interests.map(item => item.name) ?? [];
+  const ownParticipationDetails = await prisma.eventParticipation.findMany({
+    where: { userId: user.id, status: "ACTIVE" },
+    include: { intentions: { include: { intention: true } }, responses: { include: { answers: { include: { selections: { include: { option: true } } } } } } },
+  });
+  const ownByEvent = new Map(ownParticipationDetails.map(item => [item.eventId, item]));
 
   const mutuals = new Map<string, {
     userId: string; displayName: string; headline: string; organisation: string;
@@ -56,7 +63,17 @@ export async function GET() {
         normalise(ownProfile.organisation) === normalise(profile.organisation));
       const skillPoints = typeof skillMatch === "object" ? skillMatch.ratio * 50 : 0;
       const interestPoints = typeof interestMatch === "object" ? interestMatch.ratio * 40 : 0;
-      const score = Math.round(skillPoints + interestPoints + (sameOrganisation ? 10 : 0));
+      const ownEventParticipation = ownByEvent.get(ownParticipation.eventId);
+      const ownGoals = ownEventParticipation?.intentions.map(item => item.intention.code) ?? [];
+      const otherGoals = other.intentions.map(item => item.intention.code);
+      const goalMatch = overlapScore(ownGoals, otherGoals);
+      const ownAnswers = ownEventParticipation?.responses.flatMap(r => r.answers.flatMap(a => [a.textValue || "", ...a.selections.map(s => s.option.label)])) ?? [];
+      const otherAnswers = other.responses.flatMap(r => r.answers.flatMap(a => [a.textValue || "", ...a.selections.map(s => s.option.label)]));
+      const answerMatch = overlapScore(ownAnswers, otherAnswers);
+      const score = Math.round(skillPoints * 0.4 + interestPoints * 0.3 +
+        (typeof goalMatch === "object" ? goalMatch.ratio * 20 : 0) +
+        (typeof answerMatch === "object" ? answerMatch.ratio * 10 : 0) +
+        (sameOrganisation ? 5 : 0));
       if (score < 15) continue;
 
       const low = [ownParticipation.id, other.id].sort()[0];
@@ -72,6 +89,8 @@ export async function GET() {
       const reasons = [
         ...(typeof skillMatch === "object" ? skillMatch.shared.map(item => "Shared skill: " + item) : []),
         ...(typeof interestMatch === "object" ? interestMatch.shared.map(item => "Shared interest: " + item) : []),
+        ...(typeof goalMatch === "object" ? goalMatch.shared.map(item => "Shared networking goal: " + item) : []),
+        ...(typeof answerMatch === "object" && answerMatch.shared.length ? ["Compatible questionnaire answers"] : []),
         ...(sameOrganisation ? ["Same organisation"] : []),
       ].slice(0, 4);
       const previous = mutuals.get(other.userId);
