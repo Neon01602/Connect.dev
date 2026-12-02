@@ -17,3 +17,14 @@ export async function PATCH(request:Request){
   return NextResponse.json({message:"Notifications updated."});
  }catch{return NextResponse.json({error:"Unable to update notifications."},{status:500});}
 }
+
+export async function DELETE(request:Request){
+ const user=await getCurrentUser();if(!user)return NextResponse.json({error:"Sign in required."},{status:401});
+ try{
+  const body=await request.json() as {notificationId?:string};
+  if(!body.notificationId)return NextResponse.json({error:"Select a notification to delete."},{status:400});
+  const result=await prisma.notification.deleteMany({where:{id:body.notificationId,userId:user.id}});
+  if(!result.count)return NextResponse.json({error:"Notification not found."},{status:404});
+  return NextResponse.json({message:"Notification deleted."});
+ }catch{return NextResponse.json({error:"Unable to delete notification."},{status:500});}
+}
