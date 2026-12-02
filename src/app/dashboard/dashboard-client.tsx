@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { Route } from "next";
 import { EventQrGenerator, EventQrScanner } from "@/components/event-qr-tools";
+import ProfileLinkScanner from "@/components/profile-link-scanner";
 import {
   ArrowRight, Bell, CalendarDays, ChevronLeft, ChevronRight, Compass,
   ContactRound, Handshake, HelpCircle, LayoutDashboard, MapPin, Menu, Plus,
@@ -492,6 +493,7 @@ export default function DashboardClient({ userName, userId }: { userName: string
             </section>
             <section className="card"><div className="section-title">Network Overview</div><div className="settings-row"><div><strong>Connections</strong><p>Your accepted connections</p></div><span className="pill">{profile.networkOverview.connections}</span></div><div className="settings-row"><div><strong>Events attended</strong><p>Events you have joined</p></div><span className="pill">{profile.networkOverview.eventsAttended}</span></div><div className="profile-empty-note">This is your universal profile. Event questionnaire answers and networking intentions remain separate for each event.</div></section>
           </div>}
+          {active === "My profile" && <ProfileLinkScanner profile={profile} onApplied={updated => { setProfile(updated); setProfileForm(profileToForm(updated)); toast("Profile imported and refreshed."); }} />}
           {active === "Settings" && <div className="settings-layout">
             <section className="card"><div className="section-head"><div><div className="section-title">My profile</div><p className="section-note">Edit the professional identity displayed on your Profile page.</p></div><button className="btn btn-primary" type="button" onClick={openProfileEditor}><Users size={14}/> Edit profile</button></div><div className="settings-row"><div><strong>{profile.displayName || userName}</strong><p>{profile.designation || "No designation added"}</p></div><span className="pill">Universal profile</span></div></section>
             <section className="card"><div className="section-title">Account & security</div><p className="section-note">Manage the account you use across all Connect.dev events.</p><div className="settings-row"><div><strong>Signed in as</strong><p>{userName}</p></div><span className="pill">Personal account</span></div><div className="settings-row"><div><strong>Password & email</strong><p>Update credentials and verification status.</p></div><span className="section-note">Account controls coming next</span></div></section>
