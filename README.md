@@ -1,17 +1,17 @@
 # Connect.dev
 
-An event-based professional networking platform. Participants join event spaces, share event-specific intentions and questionnaire answers, discover relevant people, and build lasting connections.
+Connect.dev is an event-based professional networking platform. People create or join events, share event-specific questionnaire answers and networking intentions, discover relevant participants, and build lasting connections.
 
 ## Product rules
 
-- A person has one account and one universal profile.
-- Any signed-in user can create an event and remain a normal participant on the platform.
-- Event creation does not automatically make the creator a participant.
-- Event questionnaire answers and networking intentions are scoped to an event participation; they never overwrite the universal profile.
-- A mutual match is a recommendation signal, not a connection.
+- One account and one universal profile per person; there is no separate organiser account.
+- Any signed-in user can create events, join events, participate, and build a network.
+- **An event creator is automatically enrolled as a participant** when the event draft is created. Publishing ensures that participation remains active.
+- Event questionnaire answers and networking intentions belong to an event participation and never overwrite the universal profile.
+- Recommendations and mutual matches are relevance signals, not automatic connections.
 - A connection exists only after a recipient accepts a connection request.
-- Dismissing a request hides its notification; it does not decline the request.
-- Connections persist beyond the event that introduced the participants.
+- Dismissing a request hides it from the recipient's inbox without declining it.
+- Accepted connections persist beyond the event that introduced the participants.
 
 ## Stack
 
@@ -23,44 +23,64 @@ An event-based professional networking platform. Participants join event spaces,
 
 ## Current implementation
 
-The initial application commit includes:
+### Accounts and workspace
+- Public landing, registration, sign-in and authenticated dashboard.
+- Empty-by-default accounts; no seeded events, attendees, matches or connections.
+- Eight-step first-login guide and responsive desktop/mobile navigation.
+- Universal profile editing in Settings and read-only profile display.
+- Profile discoverability setting.
+- Account deactivation/anonymisation with password confirmation and protection for upcoming/live hosted events.
+- Branded 403 and 404 pages.
 
-- Public marketing landing page with Create account and Sign in entry points
-- Account registration and sign-in pages connected to the session-auth APIs
-- Authenticated participant dashboard at `/dashboard` (the dashboard cards still use preview data)
-- Empty-by-default participant workspace: no demo events, people, matches or connections are shown to new accounts
-- First-login guided tour with section-by-section explanations and a repeatable Help entry point
-- Responsive mobile navigation, layouts, dialogs and onboarding for phone-sized screens
-- Responsive participant dashboard and navigation
-- Event list and create-event draft interaction
-- Join-by-code interaction placeholder
-- Discover-people, mutual-match, connection-request and connections views using preview data
-- Universal profile and settings views
-- Prisma schema for users, profiles, events, participation, agenda, event intentions, versioned questionnaires, answers, matching runs, recommendations, mutual matches, connection requests, connections, notifications and sessions
-- API routes for registration, login, logout, current user, public event discovery, event creation and joining an event
-- Reference data seed for networking intentions and matching criteria
+### Event creation and publishing
+- Eight-step event builder at `/dashboard/events/new`.
+- Event basics, branding/theme, event details, agenda, joining settings, questionnaire builder, matching intentions/weights and preview/publish.
+- Draft saving and resuming at `/dashboard/events/[eventId]/edit`.
+- Creator automatically enrolled as an event participant.
+- Unique event code reserved on draft creation and QR generated automatically for published events.
+- Owner event-management workspace at `/dashboard/events/[eventId]/manage`.
+- Event cards route owners to management and participants to their event welcome page.
 
-**Important:** the dashboard currently uses illustrative in-browser preview data. It is not yet wired to the database APIs. Questionnaire authoring and submission, QR generation/scanning, production matching calculations, connection-request lifecycle, notification delivery, email verification, password reset, uploads and automated tests are follow-on implementation work. Do not treat the preview cards or numbers as real user data.
+### Participant journey
+- Event welcome and agenda page.
+- Event-scoped questionnaire with single choice, multiple choice, dropdown, short text, long text and optional Other.
+- Persisted event-specific answers and networking intentions.
+- Ranked recommendations with explainable score reasons using skills, interests, intentions and questionnaire answer overlap.
+- Participant profile view restricted to active participants sharing an event.
+
+### Network
+- Event-aware mutual matching.
+- Send, accept, decline, dismiss and withdraw connection requests.
+- Accepting a request creates a persistent connection; users can remove connections.
+- Dashboard incoming-request overlay and persistent notification inbox.
+
+## Important limitations
+
+This is an active implementation branch, not a production-ready or FRS-complete release.
+
+- Approval-based event joining is not enabled; the publish API currently requires unique-code joining.
+- Logo/banner fields currently accept URLs; image uploads are not implemented.
+- QR poster PDF, full-screen QR and native share are outstanding.
+- Matching is a transparent baseline, not a validated or trained recommendation model. Complementary skill semantics, advanced filters and pagination need refinement.
+- True online presence/push delivery is not implemented; the incoming request card is driven by the authenticated dashboard inbox.
+- Email verification and password recovery/reset delivery are not implemented. A transactional email provider and verified sender domain must be configured first.
+- Profile image upload, granular field visibility, event CSV export and participant removal are outstanding.
+- API, integration, accessibility, load, browser and physical-device tests have not yet been completed.
+
+See the [FRS v2.1 baseline](docs/CONNECT_DEV_FRS_V2_1.md) and [current implementation audit](docs/FRS_PAGE_IMPLEMENTATION_AUDIT.md).
 
 ## Run locally
 
-Requirements: Node.js 20.9+, PostgreSQL 15+.
+Requirements: Node.js 20.9+ and PostgreSQL 15+ (or a compatible hosted PostgreSQL database such as Neon).
 
-1. Clone the repository.
-2. Install dependencies:
+1. Install dependencies:
 
    ```bash
    npm install
    ```
 
-3. Create a PostgreSQL database and copy environment variables:
-
-   ```bash
-   cp .env.example .env
-   ```
-
-4. Set `DATABASE_URL` and a strong random `SESSION_SECRET` in `.env`.
-5. Generate Prisma Client and create the database schema:
+2. Copy `.env.example` to `.env` and configure `DATABASE_URL` and a strong random `SESSION_SECRET`.
+3. Generate Prisma Client, apply the schema and seed the networking reference data:
 
    ```bash
    npm run db:generate
@@ -68,13 +88,45 @@ Requirements: Node.js 20.9+, PostgreSQL 15+.
    npm run db:seed
    ```
 
-6. Start the app:
+4. Start the development server:
 
    ```bash
    npm run dev
    ```
 
-Open http://localhost:3000 for the public landing page. Choose **Create account** to register, or **Sign in** if you already have an account.
+Open http://localhost:3000.
+
+## Validation
+
+Before treating this branch as release-ready, run:
+
+```bash
+npm run typecheck
+npm run lint
+npm run build
+```
+
+Then test the event lifecycle and networking workflow with at least two separate accounts. Apply `db:push` only after verifying that `.env` points to the intended database.
+
+## Key routes and APIs
+
+- `/dashboard/events/new` — create an event
+- `/dashboard/events/[eventId]/edit` — resume a draft
+- `/dashboard/events/[eventId]/manage` — owner management
+- `/dashboard/events/[eventId]/welcome` — participant welcome
+- `/dashboard/events/[eventId]/questionnaire` — event questionnaire
+- `/dashboard/events/[eventId]/intentions` — networking intentions
+- `/dashboard/events/[eventId]/recommendations` — ranked recommendations
+- `/dashboard/people/[userId]` — privacy-filtered participant profile
+- `/dashboard/notifications` — notification inbox
+- `POST /api/events` — create draft and enrol creator
+- `PATCH /api/events/[eventId]` — save event setup
+- `PUT /api/events/[eventId]/questionnaire` — publish questionnaire version
+- `PUT /api/events/[eventId]/responses` — save participant answers
+- `PUT /api/events/[eventId]/intentions` — save participant intentions
+- `POST /api/events/[eventId]/recommendations` — generate recommendations
+- `POST /api/connections/requests` — send connection request
+- `PATCH /api/connections/requests/[requestId]` — accept, decline, dismiss or withdraw
 
 ## Environment variables
 
@@ -84,28 +136,3 @@ Open http://localhost:3000 for the public landing page. Choose **Create account*
 | `SESSION_SECRET` | Secret used to sign session cookies; use a long random value |
 | `NEXTAUTH_SECRET` | Development fallback for session signing only |
 
-## API
-
-- `POST /api/auth/register` — create account, universal profile and signed-in session
-- `/register` — public account creation form
-- `/login` — sign-in form
-- `/dashboard` — authenticated participant dashboard
-- `POST /api/auth/login` — authenticate
-- `POST /api/auth/logout` — revoke current session
-- `GET /api/auth/me` — current session user
-- `GET /api/events` — discover public published/live events
-- `POST /api/events` — create an event draft (authenticated)
-- `POST /api/events/:eventId/join` — join an open event (authenticated)
-
-## Before production
-
-Add email verification and password reset, CSRF/origin protections, rate limiting, structured audit logs, request/response tests, transactional capacity enforcement, composite constraints ensuring answers and recommendations belong to the same event, QR access-token hashing, object storage for media, and operational monitoring. Configure secure secrets and database backups. Review the schema and API authorization rules before handling real user data.
-
-
-## Functional requirements baseline
-
-- Consolidated FRS v2.1: [`docs/CONNECT_DEV_FRS_V2_1.md`](docs/CONNECT_DEV_FRS_V2_1.md)
-- Page-by-page implementation audit and remaining gaps: [`docs/FRS_PAGE_IMPLEMENTATION_AUDIT.md`](docs/FRS_PAGE_IMPLEMENTATION_AUDIT.md)
-- Settings now includes a Logout action wired to the existing session endpoint.
-- QR utilities include ZXing-based browser camera scanning, manual-code fallback, QR generation from an event code, and PNG download. Event publishing/code issuance and server-side join validation remain unfinished; see the audit.
-- Install the updated dependencies with `npm install` before running the app.
