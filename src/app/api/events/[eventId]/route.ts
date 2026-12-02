@@ -50,6 +50,7 @@ export async function GET(_request:Request,context:{params:Promise<{eventId:stri
     include:{branding:true,sessions:{orderBy:{sortOrder:"asc"}},intentions:{include:{intention:true}},questionnaires:{where:{status:"PUBLISHED"},orderBy:{version:"desc"},take:1,include:{questions:{orderBy:{sortOrder:"asc"},include:{options:{orderBy:{sortOrder:"asc"}}}}}},_count:{select:{participations:true}}},
   });
   if(!event)return NextResponse.json({error:"Event not found."},{status:404});
+  if(event.status==="DRAFT"&&event.createdById!==user.id)return NextResponse.json({error:"Event not found."},{status:404});
   const participation=await prisma.eventParticipation.findUnique({where:{eventId_userId:{eventId,userId:user.id}}});
   if(event.createdById!==user.id && !participation && event.visibility==="PRIVATE")return NextResponse.json({error:"You do not have access to this event."},{status:403});
   const availableIntentions=await prisma.networkingIntention.findMany({where:{active:true},orderBy:{label:"asc"}});
