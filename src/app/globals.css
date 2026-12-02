@@ -475,3 +475,30 @@ textarea.input{min-height:90px;resize:vertical}
 /* Profile link scanner and public profile reputation summary */
 .profile-link-scanner{margin-top:18px}.profile-scanner-input{display:flex;gap:10px;align-items:center}.profile-scanner-input input{flex:1;min-width:0;border:1px solid var(--border,#e4e2ee);border-radius:10px;padding:12px 14px;background:var(--surface,#fff);color:inherit}.scanner-preview{margin-top:16px;padding:16px;border:1px solid var(--border,#e4e2ee);border-radius:12px;background:var(--surface-soft,#faf9ff)}.scanner-preview-title{display:flex;align-items:center;gap:8px;margin-bottom:10px}.scanner-preview ul{padding-left:20px}.scanner-preview li{margin:7px 0}.scanner-preview-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.scanner-error{color:#b42318;margin-top:10px}.scanner-notice{color:#237a4b;margin-top:10px}.public-profile-stats{display:flex;gap:10px;margin-left:auto;flex-wrap:wrap}.public-profile-stats>div{display:flex;flex-direction:column;min-width:105px;padding:10px 13px;border:1px solid var(--border,#e4e2ee);border-radius:10px;background:var(--surface-soft,#faf9ff)}.public-profile-stats strong{font-size:20px}.public-profile-stats small{font-size:11px;color:var(--muted,#777)}
 @media(max-width:640px){.profile-scanner-input{align-items:stretch;flex-direction:column}.profile-scanner-input .btn{width:100%;justify-content:center}.public-profile-stats{width:100%;margin:10px 0 0}.public-profile-stats>div{flex:1}.profile-header{flex-wrap:wrap}}
+
+/* Profile link buttons */
+.profile-link-buttons{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.profile-link-button{display:inline-flex;align-items:center;gap:9px;min-height:40px;padding:9px 13px;border:1px solid #e7e5f2;border-radius:10px;background:#fff;color:#5146c9;font-size:12px;font-weight:750;transition:background .16s,border-color .16s,transform .16s}
+.profile-link-button:hover{background:#f5f3ff;border-color:#b9b2ff;transform:translateY(-1px)}
+.profile-link-external{opacity:.55;margin-left:2px}
+/* Accessible skeletons and loading indicators */
+.loading-page-shell,.loading-card-shell{max-width:1080px;margin:0 auto;padding:42px 28px;min-height:55vh}
+.loading-card-shell{padding:20px;min-height:260px}
+.loading-heading{display:grid;gap:12px;margin-bottom:26px}
+.loading-skeleton{display:block;position:relative;overflow:hidden;border-radius:9px;background:#eeedf5}
+.loading-skeleton:after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,#ffffffb8,transparent);animation:connectdev-shimmer 1.35s infinite}
+.loading-eyebrow{height:10px;width:115px}
+.loading-title{height:30px;width:min(380px,75%)}
+.loading-subtitle{height:12px;width:min(520px,90%)}
+.loading-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.loading-skeleton-card{display:grid;gap:13px;padding:20px;border:1px solid #ecebf3;border-radius:15px;background:#fff}
+.loading-block{height:95px;width:100%}
+.loading-line{height:12px;width:90%}
+.loading-line.short{width:58%}
+.loading-status{display:flex;align-items:center;gap:9px;margin-top:24px;color:#77778b;font-size:12px}
+.loading-inline{display:inline-flex;align-items:center;gap:9px;color:#77778b;font-size:12px}
+.loading-spinner{display:inline-block;width:16px;height:16px;border:2px solid #e3e0ff;border-top-color:#6d5ef5;border-radius:50%;animation:connectdev-spin .72s linear infinite;flex-shrink:0}
+@keyframes connectdev-spin{to{transform:rotate(360deg)}}
+@keyframes connectdev-shimmer{100%{transform:translateX(100%)}}
+@media(max-width:640px){.loading-page-shell{padding:28px 16px}.loading-grid{grid-template-columns:1fr}.profile-link-button{flex:1 1 calc(50% - 9px);justify-content:center}}
+@media(prefers-reduced-motion:reduce){.loading-skeleton:after,.loading-spinner{animation:none}.profile-link-button{transition:none}}
