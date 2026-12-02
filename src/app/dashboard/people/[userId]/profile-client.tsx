@@ -23,6 +23,7 @@ export default function PublicProfile() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -41,7 +42,6 @@ export default function PublicProfile() {
 
   const sendRequest = async () => {
     if (!profile || busy || profile.connectionStatus !== "NONE") return;
-    if (!window.confirm("Send a connection request to " + profile.displayName + " from " + profile.event.name + "? A mutual match does not create a connection automatically.")) return;
     setBusy(true); setError(""); setNotice("");
     try {
       const response = await fetch("/api/connections/requests", {
@@ -79,7 +79,7 @@ export default function PublicProfile() {
       {error && <div className="journey-alert error" role="alert">{error}</div>}
       {notice && <div className="journey-alert success" role="status">{notice}</div>}
       <div className="public-profile-connect">
-        {profile.connectionStatus === "NONE" && <button className="btn btn-primary" type="button" disabled={busy} onClick={sendRequest}>{busy ? <><span className="loading-spinner" aria-hidden="true"/> Sending request…</> : <><Handshake size={15}/> Connect</>}</button>}
+        {profile.connectionStatus === "NONE" && <button className="btn btn-primary" type="button" disabled={busy} onClick={()=>setConfirmOpen(true)}>{busy ? <><span className="loading-spinner" aria-hidden="true"/> Sending request…</> : <><Handshake size={15}/> Connect</>}</button>}
         {profile.connectionStatus === "REQUEST_SENT" && <span className="pill"><Check size={12}/> Request sent</span>}
         {profile.connectionStatus === "REQUEST_RECEIVED" && <span className="pill">They sent you a request · Review in Connection requests</span>}
         {profile.connectionStatus === "CONNECTED" && <span className="pill"><Check size={12}/> Connected</span>}
@@ -94,6 +94,7 @@ export default function PublicProfile() {
         return <p key={index}>{validUrl ? <>{parts.slice(0,-1).join(" | ")} · <a href={candidate} target="_blank" rel="noopener noreferrer">View project</a></> : item}</p>;
       })}
       <h3>Social & professional links</h3><ProfileLinkButtons links={profile.links || []}/>
+      {confirmOpen&&<div className="profile-confirm-backdrop" role="presentation"><section className="profile-confirm-sheet" role="dialog" aria-modal="true" aria-labelledby="connect-confirm-title"><div className="journey-eyebrow">CONNECTION REQUEST</div><h2 id="connect-confirm-title">Connect with {profile.displayName}?</h2><p>This request will be associated with <strong>{profile.event.name}</strong>. A mutual match is only a relevance signal; it does not create a connection automatically.</p><div className="profile-confirm-actions"><button className="btn btn-outline" type="button" disabled={busy} onClick={()=>setConfirmOpen(false)}>Cancel</button><button className="btn btn-primary" type="button" disabled={busy} onClick={async()=>{await sendRequest();setConfirmOpen(false);}}>{busy?<><span className="loading-spinner" aria-hidden="true"/>Sending…</>:<><Handshake size={14}/> Send request</>}</button></div></section></div>}
       <div className="journey-note">Connection status: {profile.connectionStatus.replaceAll("_"," ")}</div>
     </section>
   </main>;
