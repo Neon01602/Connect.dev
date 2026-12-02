@@ -23,7 +23,11 @@ export async function POST(request: Request) {
         { userLowId: input.receiverId, userHighId: user.id },
       ] } }),
       prisma.connectionRequest.findFirst({ where: {
-        eventId: input.eventId, senderId: user.id, receiverId: input.receiverId, status: "PENDING",
+        eventId: input.eventId, status: "PENDING",
+        OR: [
+          { senderId: user.id, receiverId: input.receiverId },
+          { senderId: input.receiverId, receiverId: user.id },
+        ],
       } }),
     ]);
     if (!senderParticipation || senderParticipation.status !== "ACTIVE" ||
@@ -31,7 +35,11 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "You can request a connection only with someone in the same active event." }, { status: 403 });
     }
     if (existingConnection) return NextResponse.json({ error: "You are already connected." }, { status: 409 });
-    if (existingRequest) return NextResponse.json({ error: "Your request is already pending." }, { status: 409 });
+    if (existingRequest) return NextResponse.json({
+      error: existingRequest.senderId === user.id
+        ? "Your request is already pending."
+        : "This person has already sent you a request. Review it in Connection requests.",
+    }, { status: 409 });
 
     const created = await prisma.$transaction(async tx => {
       const item = await tx.connectionRequest.create({
