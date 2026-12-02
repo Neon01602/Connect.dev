@@ -1881,3 +1881,24 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
   .landing-footer-main .landing-connect-logo{width:165px}
   .landing-footer-bottom{gap:8px}
 }
+
+
+/* Dashboard branding: symbol-only logo in the sidebar; no dashboard wordmark */
+.dashboard-sidebar-logo-link{
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  width:58px;
+  height:58px;
+  margin:0 0 30px 8px;
+  overflow:hidden;
+  flex:0 0 auto;
+}
+.dashboard-sidebar-logo{
+  display:block;
+  width:58px;
+  height:58px;
+  max-width:none;
+  object-fit:cover;
+  object-position:left center;
+}
