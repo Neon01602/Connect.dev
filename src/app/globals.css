@@ -308,3 +308,54 @@ textarea.input{min-height:90px;resize:vertical}
 .qr-scanner video{display:block;width:min(100%,360px);max-height:320px;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:#17172b}
 .qr-scanner p{font-size:11px;color:var(--muted);text-align:center;margin:0}
 @media(max-width:720px){.settings-danger,.settings-row{align-items:flex-start;flex-direction:column}.settings-danger .btn{width:100%}.qr-generator .toolbar-actions{width:100%;flex-direction:column}.qr-generator .toolbar-actions>*{width:100%}}
+
+
+/* Network matching and dashboard card refinements */
+.home-columns{align-items:stretch}
+.home-panel{min-width:0;overflow:hidden}
+.home-event-list,.home-network-list,.connections-list{display:grid;gap:2px;margin-top:13px}
+.home-event-row{display:flex;align-items:center;gap:11px;width:100%;min-width:0;padding:11px 4px;border:0;border-top:1px solid #f0eff6;background:transparent;text-align:left;color:#55556b;cursor:pointer}
+.home-event-row>svg{margin-left:auto;flex-shrink:0;color:#9693a8}
+.home-event-icon{width:35px;height:35px;flex-shrink:0;display:grid;place-items:center;border-radius:10px;background:#f0efff;color:#6d5ef5}
+.home-event-copy,.person-row-copy{display:grid;gap:4px;min-width:0;flex:1}
+.home-event-copy strong,.person-row-copy strong{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#29283e}
+.home-event-copy small,.person-row-copy small{font-size:9px;line-height:1.45;color:#8b899c;overflow-wrap:anywhere}
+.network-section{display:grid;gap:15px}
+.people-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.person-card{min-width:0;display:flex;flex-direction:column;gap:14px;overflow:hidden}
+.person-card-top{display:flex;align-items:center;gap:11px;min-width:0}
+.person-avatar{width:42px;height:42px;flex-shrink:0;display:grid;place-items:center;border-radius:13px;background-color:#eeecff;background-size:cover;background-position:center;color:#6254df;font-size:12px;font-weight:800}
+.person-card-identity{display:grid;gap:4px;min-width:0;flex:1}
+.person-card-identity strong{font-size:12px;overflow-wrap:anywhere;color:#28273d}
+.person-card-identity small{font-size:10px;line-height:1.4;color:#858397;overflow-wrap:anywhere}
+.match-score{flex-shrink:0;padding:6px 8px;border-radius:9px;background:#f0efff;color:#6355dc;font-size:10px;font-weight:800}
+.match-context{display:flex;flex-wrap:wrap;gap:6px;min-height:26px}
+.match-event,.match-reason{max-width:100%;padding:5px 8px;border-radius:7px;background:#f7f6fb;color:#77758b;font-size:9px;overflow-wrap:anywhere}
+.match-event{background:#f0efff;color:#6558d9;font-weight:750}
+.person-card>.btn{width:100%;margin-top:auto}
+.person-card-compact{padding:16px;border:1px solid #efedf7;border-radius:13px}
+.request-row,.connection-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-top:1px solid #f0eff6}
+.request-row .person-row,.connection-row .person-row{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.request-actions{display:flex;gap:7px;flex-shrink:0}
+.connection-date{font-size:9px;color:#9290a2;white-space:nowrap}
+.event-grid{align-items:stretch}
+.event-grid>.card{min-width:0;display:flex;flex-direction:column;overflow:hidden}
+.event-grid .event-description{overflow-wrap:anywhere}
+.event-grid .event-footer{margin-top:auto}
+.event-grid .event-cover{min-width:0;overflow:hidden}
+.event-grid .event-cover strong{overflow-wrap:anywhere}
+.event-grid .event-qr-section{min-width:0}
+.event-grid .qr-generator{width:100%;min-width:0}
+.event-grid .qr-generator img{max-width:100%;height:auto}
+@media(max-width:760px){
+  .people-grid{grid-template-columns:1fr}
+  .request-row,.connection-row{align-items:flex-start;flex-direction:column}
+  .request-actions{width:100%}
+  .request-actions .btn{flex:1}
+  .connection-date{padding-left:52px}
+  .home-columns{grid-template-columns:minmax(0,1fr)}
+  .event-grid>.card{width:100%}
+}
+@media(min-width:761px) and (max-width:1050px){
+  .people-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
