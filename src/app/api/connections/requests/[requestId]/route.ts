@@ -8,11 +8,20 @@ export async function PATCH(request: Request, context: { params: Promise<{ reque
   if (!user) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
   const { requestId } = await context.params;
   try {
-    const { action } = z.object({ action: z.enum(["ACCEPT", "DECLINE", "WITHDRAW"]) }).parse(await request.json());
+    const { action } = z.object({ action: z.enum(["ACCEPT", "DECLINE", "WITHDRAW", "DISMISS"]) }).parse(await request.json());
     const item = await prisma.connectionRequest.findUnique({ where: { id: requestId } });
     if (!item || item.status !== "PENDING") return NextResponse.json({ error: "This request is no longer pending." }, { status: 404 });
     if (action === "WITHDRAW" ? item.senderId !== user.id : item.receiverId !== user.id) {
       return NextResponse.json({ error: "You are not allowed to update this request." }, { status: 403 });
+    }
+
+    if (action === "DISMISS") {
+      await prisma.requestDismissal.upsert({
+        where: { requestId: item.id },
+        create: { requestId: item.id, userId: user.id },
+        update: { dismissedAt: new Date() },
+      });
+      return NextResponse.json({ message: "Request hidden from your inbox. It remains pending." });
     }
 
     await prisma.$transaction(async tx => {
