@@ -37,7 +37,10 @@ export async function PUT(request:Request,context:{params:Promise<{eventId:strin
    const version=(latest?.version||0)+1;
    const questionnaire=await tx.questionnaire.create({data:{eventId,version,status:"PUBLISHED",publishedAt:new Date(),questions:{create:input.questions.map((q,index)=>({
     prompt:q.prompt,type:q.type,required:q.required,allowOther:q.allowOther,placeholder:q.placeholder||null,sortOrder:index,
-    options:{create:q.options.map((label,optionIndex)=>({label,sortOrder:optionIndex}))},
+    options:{create:[
+     ...q.options.map((label,optionIndex)=>({label,sortOrder:optionIndex})),
+     ...(q.allowOther?[{label:"Other",isOther:true,sortOrder:q.options.length}]:[]),
+    ]},
    }))},include:{questions:{include:{options:true}}}});
    return questionnaire;
   });
