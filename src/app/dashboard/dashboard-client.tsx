@@ -293,20 +293,6 @@ export default function DashboardClient({ userName, userId }: { userName: string
     } finally { setNetworkBusy(false); }
   };
 
-  const publishEvent = async (eventId: string) => {
-    if (eventBusy) return;
-    setEventBusy(true);
-    try {
-      const response = await fetch(`/api/events/${eventId}/publish`, { method: "POST" });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Unable to publish this event.");
-      await refreshEvents();
-      toast("Event published. Its QR code has been generated automatically from the unique event code.");
-    } catch (error) {
-      toast(error instanceof Error ? error.message : "Unable to publish this event.");
-    } finally { setEventBusy(false); }
-  };
-
   const openProfileEditor = () => {
     setProfileForm(profileToForm(profile));
     setProfileEditorOpen(true);
