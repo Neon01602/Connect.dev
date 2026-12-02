@@ -25,6 +25,7 @@ type ProfileData = {
   displayName: string; designation: string; organisation: string; location: string;
   about: string; avatarUrl: string; recentWorks: string[]; achievements: string[];
   skills: string[]; interests: string[]; links: { platform: string; url: string }[];
+  networkOverview: { connections: number; eventsAttended: number };
 };
 type ProfileForm = {
   displayName: string; designation: string; organisation: string; location: string;
@@ -34,6 +35,7 @@ type ProfileForm = {
 const emptyProfile: ProfileData = {
   displayName: "", designation: "", organisation: "", location: "", about: "",
   avatarUrl: "", recentWorks: [], achievements: [], skills: [], interests: [], links: [],
+  networkOverview: { connections: 0, eventsAttended: 0 },
 };
 const profileToForm = (profile: ProfileData): ProfileForm => ({
   displayName: profile.displayName, designation: profile.designation, organisation: profile.organisation,
@@ -384,7 +386,7 @@ export default function DashboardClient({ userName, userId }: { userName: string
                 <div className="profile-section"><div className="section-title">Social & Code Links</div>{profile.links.length ? profile.links.map((link,index)=><p key={index}><strong>{link.platform}: </strong><a href={link.url} target="_blank" rel="noreferrer">{link.url}</a></p>) : <p className="section-note">No social or code links added yet.</p>}</div>
               </>}
             </section>
-            <section className="card"><div className="section-title">Network Overview</div><div className="settings-row"><div><strong>Connections</strong><p>Your accepted connections</p></div><span className="pill">Not available yet</span></div><div className="settings-row"><div><strong>Events attended</strong><p>Events you have joined</p></div><span className="pill">{events.filter(event => !event.isOwner).length}</span></div><div className="profile-empty-note">This is your universal profile. Event questionnaire answers and networking intentions remain separate for each event.</div></section>
+            <section className="card"><div className="section-title">Network Overview</div><div className="settings-row"><div><strong>Connections</strong><p>Your accepted connections</p></div><span className="pill">{profile.networkOverview.connections}</span></div><div className="settings-row"><div><strong>Events attended</strong><p>Events you have joined</p></div><span className="pill">{profile.networkOverview.eventsAttended}</span></div><div className="profile-empty-note">This is your universal profile. Event questionnaire answers and networking intentions remain separate for each event.</div></section>
           </div>}
           {active === "Settings" && <div className="settings-layout">
             <section className="card"><div className="section-head"><div><div className="section-title">My profile</div><p className="section-note">Edit the professional identity displayed on your Profile page.</p></div><button className="btn btn-primary" type="button" onClick={openProfileEditor}><Users size={14}/> Edit profile</button></div><div className="settings-row"><div><strong>{profile.displayName || userName}</strong><p>{profile.designation || "No designation added"}</p></div><span className="pill">Universal profile</span></div></section>
