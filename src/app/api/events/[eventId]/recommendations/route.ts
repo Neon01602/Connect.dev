@@ -75,7 +75,7 @@ export async function GET(_request:Request,context:{params:Promise<{eventId:stri
  const {eventId}=await context.params;
  const participation=await prisma.eventParticipation.findUnique({where:{eventId_userId:{eventId,userId:user.id}}});
  if(!participation)return NextResponse.json({error:"Join this event first."},{status:403});
- const latest=await prisma.matchingRun.findFirst({where:{eventId},orderBy:{startedAt:"desc"}});
+ const latest=await prisma.matchingRun.findFirst({where:{eventId,recommendations:{some:{sourceParticipationId:participation.id}}},orderBy:{startedAt:"desc"}});
  if(!latest)return NextResponse.json({recommendations:[]});
  const rows=await prisma.recommendation.findMany({where:{matchingRunId:latest.id,sourceParticipationId:participation.id},orderBy:{rank:"asc"},include:{target:{include:{user:{include:{profile:true}}}}}});
  return NextResponse.json({recommendations:rows.map(r=>({
