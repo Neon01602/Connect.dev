@@ -313,7 +313,7 @@ export default function DashboardClient({ userName, userId }: { userName: string
     } finally { setNetworkBusy(false); }
   };
 
-  const updateConnectionRequest = async (requestId: string, action: "ACCEPT" | "DECLINE" | "WITHDRAW") => {
+  const updateConnectionRequest = async (requestId: string, action: "ACCEPT" | "DECLINE" | "WITHDRAW" | "DISMISS") => {
     if (networkBusy) return;
     setNetworkBusy(true);
     try {
