@@ -420,7 +420,7 @@ export default function DashboardClient({ userName, userId }: { userName: string
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <a className="dashboard-sidebar-logo-link" href="/dashboard" aria-label="Connect.dev dashboard"><img className="dashboard-sidebar-logo" src="/connect-dev-logo.svg" alt="Connect.dev logo"/></a>
+        <a className="dashboard-sidebar-logo-link" href="/dashboard" aria-label="Connect.dev dashboard"><img className="dashboard-sidebar-logo" src="/connect-dev-logo.png" alt="Connect.dev logo"/></a>
         {["OVERVIEW", "YOUR NETWORK", "ACCOUNT"].map(group => (
           <div key={group}>
             <div className="nav-label">{group}</div>
