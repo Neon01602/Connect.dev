@@ -1,0 +1,1 @@
+import {redirect} from "next/navigation";import {getCurrentUser} from "@/lib/auth";import EventBuilder from "../../new/event-builder";export default async function EditEventPage({params}:{params:Promise<{eventId:string}>}){const user=await getCurrentUser();if(!user)redirect("/login");const {eventId}=await params;return <EventBuilder initialEventId={eventId}/>}

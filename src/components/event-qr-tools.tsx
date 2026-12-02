@@ -1,0 +1,106 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import QRCode from "qrcode";
+import Image from "next/image";
+import { BrowserQRCodeReader } from "@zxing/browser";
+
+function extractEventCode(value: string) {
+  try {
+    const url = new URL(value);
+    const code = url.searchParams.get("code") || url.searchParams.get("join") || url.pathname.match(/\/join\/([^/]+)/)?.[1];
+    return code?.trim().toUpperCase() || null;
+  } catch {
+    const match = value.match(/^[A-Z0-9]+(?:-[A-Z0-9]+){1,3}$/i);
+    return match ? match[0].toUpperCase() : null;
+  }
+}
+
+export function EventQrGenerator({ eventCode }: { eventCode: string }) {
+  const [image, setImage] = useState("");
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    setImage("");
+    setError("");
+    if (!eventCode.trim()) return;
+    const payload = new URL("/dashboard", window.location.origin);
+    payload.searchParams.set("join", eventCode.trim().toUpperCase());
+    QRCode.toDataURL(payload.toString(), { width: 320, margin: 2, errorCorrectionLevel: "M" })
+      .then(value => { if (!cancelled) setImage(value); })
+      .catch(() => { if (!cancelled) setError("Could not generate the QR code. Please try again."); });
+    return () => { cancelled = true; };
+  }, [eventCode]);
+
+  if (!eventCode.trim()) return <p className="section-note">Enter an event code to generate its QR code.</p>;
+  return <div className="qr-generator">
+    {error && <p role="alert">{error}</p>}
+    {image && <Image src={image} alt={"Connect.dev event QR code for " + eventCode} width={240} height={240} unoptimized/>}
+    <strong>{eventCode.toUpperCase()}</strong>
+    {image && <div className="toolbar-actions">
+      <a className="btn btn-primary" href={image} download={"connectdev-" + eventCode.toLowerCase() + ".png"}>Download QR PNG</a>
+      <button className="btn btn-outline" type="button" onClick={() => navigator.clipboard.writeText(eventCode.toUpperCase())}>Copy event code</button>
+    </div>}
+  </div>;
+}
+
+export function EventQrScanner({ onDetected, onClose }: { onDetected: (code: string) => void; onClose: () => void }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const onDetectedRef = useRef(onDetected);
+  const stopCameraRef = useRef<() => void>(() => {});
+  onDetectedRef.current = onDetected;
+  const [message, setMessage] = useState("Starting camera…");
+  const [unsupported, setUnsupported] = useState(false);
+
+  useEffect(() => {
+    let controls: { stop: () => void } | undefined;
+    let stopped = false;
+    const stopCamera = () => {
+      stopped = true;
+      controls?.stop();
+      const stream = videoRef.current?.srcObject as MediaStream | null;
+      stream?.getTracks().forEach(track => track.stop());
+      if (videoRef.current) videoRef.current.srcObject = null;
+    };
+    stopCameraRef.current = stopCamera;
+    const startScanner = async () => {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        setUnsupported(true);
+        setMessage("Camera scanning is not supported in this browser. Enter the event code instead.");
+        return;
+      }
+      try {
+        const video = videoRef.current;
+        if (!video) return;
+        const reader = new BrowserQRCodeReader();
+        controls = await reader.decodeFromVideoDevice(undefined, video, result => {
+          if (stopped || !result) return;
+          const code = extractEventCode(result.getText());
+          if (code) {
+            stopCamera();
+            onDetectedRef.current(code);
+          } else {
+            setMessage("This QR code is not a Connect.dev event code. Keep scanning or enter the code manually.");
+          }
+        });
+        if (!stopped) setMessage("Point your camera at a Connect.dev event QR code.");
+        else stopCamera();
+      } catch {
+        setUnsupported(true);
+        setMessage("Camera access is needed to scan. Allow camera permission or enter the event code.");
+      }
+    };
+    void startScanner();
+    return () => {
+      stopCamera();
+      stopCameraRef.current = () => {};
+    };
+  }, []);
+
+  return <div className="qr-scanner">
+    {!unsupported && <video ref={videoRef} muted playsInline aria-label="QR code camera viewfinder"/>}
+    <p role="status">{message}</p>
+    <button type="button" className="btn btn-outline" onClick={() => { stopCameraRef.current(); onClose(); }}>Close scanner</button>
+  </div>;
+}

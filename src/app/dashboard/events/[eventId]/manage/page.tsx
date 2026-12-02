@@ -1,0 +1,1 @@
+import {redirect} from "next/navigation";import {getCurrentUser} from "@/lib/auth";import ManageEvent from "./manage-client";export default async function Page({params}:{params:Promise<{eventId:string}>}){const user=await getCurrentUser();if(!user)redirect("/login");const {eventId}=await params;return <ManageEvent eventId={eventId}/>}
