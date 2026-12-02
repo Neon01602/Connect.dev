@@ -18,7 +18,7 @@ export async function GET(_request:Request,context:{params:Promise<{eventId:stri
   prisma.eventParticipation.findUnique({where:{eventId_userId:{eventId,userId:user.id}}}),
  ]);
  if(!event)return NextResponse.json({error:"Event not found."},{status:404});
- if(event.createdById!==user.id&&!participation)return NextResponse.json({error:"Join this event first."},{status:403});
+ if(event.createdById!==user.id&&(!participation||participation.status!=="ACTIVE"))return NextResponse.json({error:"Active event participation required."},{status:403});
  const questionnaire=await prisma.questionnaire.findFirst({where:{eventId,status:"PUBLISHED"},orderBy:{version:"desc"},include:{questions:{orderBy:{sortOrder:"asc"},include:{options:{orderBy:{sortOrder:"asc"}}}}}});
  return NextResponse.json({questionnaire});
 }
