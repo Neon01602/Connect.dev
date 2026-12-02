@@ -122,7 +122,7 @@ export default function DashboardClient({ userName, userId }: { userName: string
     id: event.id, name: event.name, category: event.category,
     date: new Date(event.startsAt).toLocaleDateString(),
     place: event.venue || event.format, people: event._count?.participations ?? 0,
-    color: "linear-gradient(120deg,#6657df,#a99eff)", description: event.description,
+    color: "linear-gradient(120deg,#263212,#11150d)", description: event.description,
     status: event.status, accessCode: event.accessCode ?? null, isOwner: event.createdById === userId,
   }), [userId]);
 
@@ -420,7 +420,7 @@ export default function DashboardClient({ userName, userId }: { userName: string
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <a className="brand" href="/dashboard"><span className="brand-mark">c.</span> connect<span style={{ color: "#7668f2" }}>.dev</span></a>
+        <a className="brand" href="/dashboard"><span className="brand-mark">c.</span> connect<span style={{ color: "var(--accent)" }}>.dev</span></a>
         {["OVERVIEW", "YOUR NETWORK", "ACCOUNT"].map(group => (
           <div key={group}>
             <div className="nav-label">{group}</div>
