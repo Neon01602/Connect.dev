@@ -53,7 +53,8 @@ export async function GET(_request:Request,context:{params:Promise<{eventId:stri
   const participation=await prisma.eventParticipation.findUnique({where:{eventId_userId:{eventId,userId:user.id}}});
   if(event.createdById!==user.id && !participation && event.visibility==="PRIVATE")return NextResponse.json({error:"You do not have access to this event."},{status:403});
   const availableIntentions=await prisma.networkingIntention.findMany({where:{active:true},orderBy:{label:"asc"}});
-  return NextResponse.json({event:{...event,accessCode:event.createdById===user.id?event.qrPayload:null,participation},availableIntentions});
+  const {accessCodeHash: _hash, qrPayload, ...safeEvent}=event;
+  return NextResponse.json({event:{...safeEvent,accessCode:event.createdById===user.id?qrPayload:null,participation},availableIntentions});
 }
 
 export async function PATCH(request:Request,context:{params:Promise<{eventId:string}>}) {
