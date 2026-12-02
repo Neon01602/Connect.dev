@@ -27,7 +27,6 @@ export default function LandingPage() {
 
       <section className="landing-hero">
         <div className="landing-hero-content">
-          <img className="landing-hero-logo" src="https://raw.githubusercontent.com/Neon01602/Connect.dev/main/connect-dev-logo-transparent.png" alt="Connect.dev"/>
           <div className="landing-eyebrow"><span className="landing-eyebrow-dot"/> NETWORK BEYOND THE EVENT</div>
           <h1>Meet better. <span>Connect beyond.</span></h1>
           <p className="landing-hero-description">Discover people who share your interests, ambitions and direction. Make every event the beginning of a meaningful connection.</p>
