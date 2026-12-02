@@ -9,6 +9,8 @@ export async function DELETE(request:Request){
  try{
   const input=z.object({password:z.string().min(1),confirmation:z.literal("DELETE")}).parse(await request.json());
   if(!verifyPassword(input.password,user.passwordHash))return NextResponse.json({error:"Your password is incorrect."},{status:403});
+  const activeHostedEvents=await prisma.event.count({where:{createdById:user.id,status:{in:["PUBLISHED","LIVE"]},endsAt:{gt:new Date()}}});
+  if(activeHostedEvents)return NextResponse.json({error:"You have an upcoming or live event. Complete or cancel it before deleting your account."},{status:409});
   const replacementEmail="deleted+"+user.id+"@invalid.connect.dev";
   await prisma.$transaction(async tx=>{
    await tx.connectionRequest.updateMany({where:{senderId:user.id,status:"PENDING"},data:{status:"WITHDRAWN",respondedAt:new Date()}});
