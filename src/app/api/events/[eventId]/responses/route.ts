@@ -10,7 +10,7 @@ const schema=z.object({answers:z.array(z.object({
 export async function GET(_request:Request,context:{params:Promise<{eventId:string}>}){
  const user=await getCurrentUser();if(!user)return NextResponse.json({error:"Sign in required."},{status:401});
  const {eventId}=await context.params;
- const participation=await prisma.eventParticipation.findUnique({where:{eventId_userId:{eventId,userId:user.id}},include:{responses:{include:{answers:{include:{selections:true}}}}}});
+ const participation=await prisma.eventParticipation.findUnique({where:{eventId_userId:{eventId,userId:user.id}},include:{responses:{include:{answers:{include:{selections:{include:{option:true}}}}}}}});
  if(!participation)return NextResponse.json({error:"Join this event first."},{status:403});
  return NextResponse.json({responses:participation.responses});
 }
