@@ -53,6 +53,12 @@ export default function NotificationInbox() {
   };
 
   const visible = useMemo(() => items.filter(item => filter === "ALL" || (filter === "UNREAD" ? !item.readAt : Boolean(item.readAt))), [items, filter]);
+  const notificationHref = (item: NotificationItem) => {
+    if (item.type.includes("REQUEST") || item.entityType === "CONNECTION_REQUEST") return "/dashboard?section=requests";
+    if (item.type.includes("MUTUAL")) return "/dashboard?section=matches";
+    if (item.type.includes("EVENT") && item.entityId) return "/dashboard/events/" + item.entityId + "/welcome";
+    return "/dashboard";
+  };
   const groups = useMemo(() => visible.reduce<Record<string, NotificationItem[]>>((result, item) => {
     const date = new Date(item.createdAt); const today = new Date();
     const yesterday = new Date(); yesterday.setDate(today.getDate() - 1);
@@ -69,7 +75,7 @@ export default function NotificationInbox() {
       </div>
       {error && <p role="alert">{error}</p>}
       {loading ? <LoadingState label="Loading notifications" variant="inline"/> : visible.length ? Object.entries(groups).map(([day,dayItems])=><section className="notification-day" key={day}><h2>{day}</h2>{dayItems.map(item=><article className={item.readAt?"notification-row":"notification-row unread"} key={item.id}>
-        <div className="notification-copy"><strong>{item.title}</strong><p>{item.body}</p><small>{new Date(item.createdAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</small></div>
+        <div className="notification-copy"><strong><Link href={notificationHref(item)} onClick={()=>{if(!item.readAt)void read(item.id);}}>{item.title}</Link></strong><p>{item.body}</p><small>{new Date(item.createdAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</small></div>
         <div className="notification-actions">{!item.readAt&&<button className="btn btn-light" disabled={Boolean(busy)} onClick={()=>read(item.id)}>{busy===item.id?<><span className="loading-spinner" aria-hidden="true"/>Saving…</>:"Mark read"}</button>}<button className="btn btn-outline" aria-label="Delete notification" title="Delete notification" disabled={Boolean(busy)} onClick={()=>remove(item.id)}>{busy===item.id?<span className="loading-spinner" aria-hidden="true"/>:<Trash2 size={14}/>}</button></div>
       </article>)}</section>) : <p className="section-note">{filter==="ALL"?"You’re all caught up. Notifications will appear here when there is activity on your account.":filter==="UNREAD"?"No unread notifications.":"No read notifications yet."}</p>}
     </section>
