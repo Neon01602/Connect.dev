@@ -19,7 +19,7 @@ type PublicProfileData = {
 function WorkCard({ item, kind }: { item: string; kind: "work" | "achievement" }) {
   const parts = item.split(" | ");
   const candidate = parts.length > 1 ? parts[parts.length - 1] : "";
-  const validUrl = /^https?:\\/\\//i.test(candidate);
+  const validUrl = /^https?:\/\//i.test(candidate);
   const title = validUrl ? parts.slice(0, -1).join(" | ") : item;
   const Icon = kind === "work" ? Code2 : Award;
   return <article className="public-profile-feature">
@@ -84,7 +84,7 @@ export default function PublicProfile() {
   const skills = profile.skills || [];
   const interests = profile.interests || [];
   const links = profile.links || [];
-  const initials = profile.displayName.trim().split(/\\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase();
+  const initials = profile.displayName.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase();
 
   return <main className="journey-shell public-profile-shell">
     <div className="journey-top"><Link href="/dashboard">← Dashboard</Link><span>Community member · {profile.event.name}</span></div>
