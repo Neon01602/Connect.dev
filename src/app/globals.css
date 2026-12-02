@@ -1198,3 +1198,25 @@ html,body{background:var(--bg);color:var(--ink)}
 @media(prefers-reduced-motion:reduce){
   .profile-link-button,.notification-filter,.event-expand>summary:after{transition:none}
 }
+
+
+/* Product typography: lightweight weights across the signed-in app only. The landing page keeps its original typography. */
+.app-shell,
+.auth-layout {
+  font-weight: 300;
+  font-synthesis: none;
+}
+.app-shell :where(h1,h2,h3,h4,p,span,a,button,label,strong,b,small,li,td,th,input,textarea,select,div),
+.auth-layout :where(h1,h2,h3,h4,p,span,a,button,label,strong,b,small,li,td,th,input,textarea,select,div) {
+  font-weight: 300 !important;
+}
+.app-shell :where(strong,b),
+.auth-layout :where(strong,b) {
+  font-weight: 400 !important;
+}
+.person-avatar {
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  overflow: hidden;
+}
