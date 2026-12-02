@@ -91,6 +91,8 @@ model Profile {
   location       String?
   about          String? @db.VarChar(1000)
   avatarUrl      String?
+  recentWorks    String[] @default([])
+  achievements   String[] @default([])
   discoverable   Boolean @default(true)
   emailVisible   Boolean @default(false)
   createdAt      DateTime @default(now())
