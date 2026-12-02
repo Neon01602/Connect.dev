@@ -84,15 +84,16 @@ export async function PATCH(request:Request,context:{params:Promise<{eventId:str
       }))});
       await tx.eventIntention.deleteMany({where:{eventId}});
       if(input.intentions.length)await tx.eventIntention.createMany({data:[...new Set(input.intentions)].map(intentionId=>({eventId,intentionId}))});
-      if(input.matchingWeights){
-        const criteria=await tx.matchingCriterion.findMany({where:{code:{in:Object.keys(input.matchingWeights)}}});
+      const configuredWeights=input.matchingWeights;
+      if(configuredWeights){
+        const criteria=await tx.matchingCriterion.findMany({where:{code:{in:Object.keys(configuredWeights)}}});
         const configuration=await tx.matchingConfiguration.upsert({
           where:{eventId_version:{eventId,version:1}},
-          create:{eventId,version:1,criteria:{create:criteria.map(item=>({criterionId:item.id,weight:input.matchingWeights![item.code as keyof typeof input.matchingWeights]??0,enabled:(input.matchingWeights![item.code as keyof typeof input.matchingWeights]??0)>0}))}},
+          create:{eventId,version:1,criteria:{create:criteria.map(item=>({criterionId:item.id,weight:configuredWeights[item.code as keyof typeof configuredWeights]??0,enabled:(configuredWeights[item.code as keyof typeof configuredWeights]??0)>0}))}},
           update:{},
         });
         for(const item of criteria){
-          const weight=input.matchingWeights[item.code as keyof typeof input.matchingWeights]??0;
+          const weight=configuredWeights[item.code as keyof typeof configuredWeights]??0;
           await tx.configurationCriterion.upsert({
             where:{configurationId_criterionId:{configurationId:configuration.id,criterionId:item.id}},
             create:{configurationId:configuration.id,criterionId:item.id,weight,enabled:weight>0},
