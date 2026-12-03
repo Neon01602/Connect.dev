@@ -155,7 +155,6 @@ export async function GET(_request: Request, context: { params: Promise<{ eventI
   const rows = await prisma.recommendation.findMany({
     where: { matchingRunId: latest.id, sourceParticipationId: participation.id },
     orderBy: { rank: "asc" },
-    take: 50,
     include: { target: { include: { user: { include: { profile: true } } } } },
   });
   return NextResponse.json({
@@ -168,6 +167,5 @@ export async function GET(_request: Request, context: { params: Promise<{ eventI
       location: row.target.user.profile?.location || "",
       avatarUrl: row.target.user.profile?.avatarUrl || null,
     })),
-    hasMore: rows.length === 50,
   });
 }
