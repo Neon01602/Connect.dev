@@ -21,7 +21,16 @@ export async function GET() {
       select: {
         id: true, eventId: true,
         intentions: { select: { intention: { select: { code: true } } } },
-        responses: { select: { answers: { select: { textValue: true, selections: { select: { option: { select: { label: true } } } } } } },
+        responses: {
+          select: {
+            answers: {
+              select: {
+                textValue: true,
+                selections: { select: { option: { select: { label: true } } } },
+              },
+            },
+          },
+        },
         event: {
           select: {
             name: true,
