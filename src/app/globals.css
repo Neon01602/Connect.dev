@@ -2054,3 +2054,14 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
   .landing-footer-bottom{margin-top:30px;align-items:flex-start;flex-direction:column;gap:7px}
 }
 @media(prefers-reduced-motion:reduce){.landing-footer-navigation nav>a{transition:none}}
+
+/* Make sample content on the public landing page unmistakably illustrative */
+.landing-event-cover{position:relative}
+.landing-illustrative-label{
+  position:absolute;right:13px;bottom:13px;z-index:2;
+  display:inline-flex;align-items:center;min-height:23px;padding:5px 8px;
+  border:1px solid #f3f0df42;border-radius:5px;
+  background:#090b08c9;color:#f3f0df;
+  font-size:8px;font-weight:750;letter-spacing:1px;
+  backdrop-filter:blur(8px)
+}
