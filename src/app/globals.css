@@ -2132,3 +2132,23 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
  .builder-actions{gap:8px}
  .builder-actions .btn{padding:10px 12px;font-size:11px}
 }
+
+
+/* Event logo and banner rendering */
+.event-branding-preview{position:relative;isolation:isolate;width:100%;height:210px;min-width:0;overflow:hidden;border:1px solid #526632;border-top:4px solid var(--event-accent,#c8ff00);border-radius:12px;background:#10150d;color:#f3f0df}
+.event-branding-banner,.event-branding-banner-fallback{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.event-branding-banner-fallback{background:radial-gradient(ellipse at 75% 20%,#35451e 0%,transparent 48%),linear-gradient(125deg,#18220f,#090b08)}
+.event-branding-shade{position:absolute;inset:0;background:linear-gradient(90deg,#090b08d9 0%,#090b087a 48%,#090b0820 100%),linear-gradient(0deg,#090b08a8,transparent 72%);z-index:1}
+.event-branding-identity{position:absolute;z-index:2;left:18px;right:18px;bottom:16px;display:flex;align-items:center;gap:13px;min-width:0}
+.event-branding-identity strong{font-size:clamp(16px,2vw,23px);line-height:1.15;color:#f3f0df;overflow-wrap:anywhere}
+.event-branding-logo,.event-branding-logo-fallback{width:54px;height:54px;flex:0 0 54px;object-fit:contain;border-radius:12px;background:#f3f0df;padding:5px;border:1px solid #ffffff80}
+.event-branding-logo-fallback{display:grid;place-items:center;background:#c8ff00;color:#090b08;font-weight:900;font-size:17px}
+.event-branding-preview.compact{height:100%;min-height:118px;border:0;border-radius:0}
+.event-branding-preview.compact .event-branding-identity{left:14px;right:14px;bottom:12px;gap:9px}
+.event-branding-preview.compact .event-branding-identity strong{font-size:16px;max-width:75%}
+.event-branding-preview.compact .event-branding-logo,.event-branding-preview.compact .event-branding-logo-fallback{width:38px;height:38px;flex-basis:38px;border-radius:9px}
+.event-cover>.event-branding-preview{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.event-cover>.event-tag{align-self:flex-start;z-index:3;background:#090b08a8;border:1px solid #ffffff30;border-radius:20px;padding:5px 8px}
+.builder-preview .event-branding-preview{margin:4px 0}
+.journey-card>.event-branding-preview{margin-bottom:18px}
+@media(max-width:720px){.event-branding-preview{height:175px}.event-branding-identity{left:13px;right:13px;bottom:12px}.event-branding-logo,.event-branding-logo-fallback{width:46px;height:46px;flex-basis:46px}.event-branding-preview.compact{min-height:105px}}
