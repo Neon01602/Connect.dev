@@ -11,7 +11,7 @@ const people = [
 
 export default function LandingPage() {
   return (
-    <main className="landing-shell">
+    <main id="top" className="landing-shell">
       <header className="landing-nav">
         <Link href="/" className="landing-brand" aria-label="Connect.dev home">
           <img className="connect-logo landing-connect-logo" src="https://raw.githubusercontent.com/Neon01602/Connect.dev/main/connect-dev-logo-transparent.png" alt="Connect.dev"/>
@@ -42,6 +42,7 @@ export default function LandingPage() {
             <div className="landing-event-cover">
               <img src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=1200&h=600&fit=crop" alt="People collaborating at a technology event"/>
               <span className="landing-event-live"><i/> UPCOMING EVENT</span>
+              <span className="landing-illustrative-label">ILLUSTRATIVE PREVIEW</span>
               <span className="landing-event-cover-title">The NextGen<br/>Tech Summit</span>
             </div>
             <div className="landing-event-body">
@@ -49,7 +50,7 @@ export default function LandingPage() {
               <div className="landing-event-heading"><div><h3>Ideas meet opportunity.</h3><p>Technology · Startups · Community</p></div><span className="landing-event-arrow"><ArrowRight size={17}/></span></div>
               <div className="landing-attendee-line">
                 <div className="landing-avatar-stack">{people.slice(0,4).map((person) => <img key={person.name} src={person.image} alt="Attendee portrait"/>)}</div>
-                <span><strong>128 people</strong> joining this event</span>
+                <span><strong>Community members</strong> exploring this event</span>
                 <span className="landing-attendee-check"><Check size={13}/></span>
               </div>
             </div>
