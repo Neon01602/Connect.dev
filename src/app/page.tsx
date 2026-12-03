@@ -14,7 +14,7 @@ export default function LandingPage() {
     <main id="top" className="landing-shell">
       <header className="landing-nav">
         <Link href="/" className="landing-brand" aria-label="Connect.dev home">
-          <img className="connect-logo landing-connect-logo" src="https://raw.githubusercontent.com/Neon01602/Connect.dev/main/connect-dev-logo-transparent.png" alt="Connect.dev"/>
+          <img className="connect-logo landing-connect-logo" src="/connect-dev-logo.png" alt="Connect.dev"/>
         </Link>
         <nav className="landing-nav-links" aria-label="Main navigation">
           <a href="#how-it-works">How it works</a><a href="#experience">The experience</a>
@@ -83,7 +83,7 @@ export default function LandingPage() {
 
       <section className="landing-connection-section">
         <div className="landing-connection-copy"><div className="landing-eyebrow">NOT JUST A MOMENT</div><h2>The event ends.<br/><span>Your network doesn&apos;t.</span></h2><p>Your profile stays with you. Accepted connections stay in your network, ready for the next idea, collaboration or opportunity.</p><div className="landing-benefit-list"><span><CheckCircle2 size={16}/> One profile across events</span><span><CheckCircle2 size={16}/> Mutual interest before a request</span><span><CheckCircle2 size={16}/> Connections that continue afterwards</span></div></div>
-        <div className="landing-network-visual"><div className="landing-network-glow"/><div className="landing-network-core"><img src="https://raw.githubusercontent.com/Neon01602/Connect.dev/main/connect-dev-logo-transparent.png" alt="Connect.dev"/></div><div className="landing-network-node node-a"><img src={people[0].image} alt="Community member"/><span>Design</span></div><div className="landing-network-node node-b"><img src={people[1].image} alt="Community member"/><span>Technology</span></div><div className="landing-network-node node-c"><img src={people[2].image} alt="Community member"/><span>Startups</span></div><div className="landing-network-node node-d"><img src={people[3].image} alt="Community member"/><span>Research</span></div><div className="landing-network-ring"/></div>
+        <div className="landing-network-visual"><div className="landing-network-glow"/><div className="landing-network-core"><img src="/connect-dev-logo.png" alt="Connect.dev"/></div><div className="landing-network-node node-a"><img src={people[0].image} alt="Community member"/><span>Design</span></div><div className="landing-network-node node-b"><img src={people[1].image} alt="Community member"/><span>Technology</span></div><div className="landing-network-node node-c"><img src={people[2].image} alt="Community member"/><span>Startups</span></div><div className="landing-network-node node-d"><img src={people[3].image} alt="Community member"/><span>Research</span></div><div className="landing-network-ring"/></div>
       </section>
 
       <section className="landing-cta">
@@ -95,7 +95,7 @@ export default function LandingPage() {
         <div className="landing-footer-top">
           <div className="landing-footer-brand">
             <Link href="/" className="landing-brand" aria-label="Connect.dev home">
-              <img className="connect-logo landing-connect-logo" src="https://raw.githubusercontent.com/Neon01602/Connect.dev/main/connect-dev-logo-transparent.png" alt="Connect.dev"/>
+              <img className="connect-logo landing-connect-logo" src="/connect-dev-logo.png" alt="Connect.dev"/>
             </Link>
             <p>Meaningful connections don&apos;t happen by accident. Start with the right people.</p>
           </div>
