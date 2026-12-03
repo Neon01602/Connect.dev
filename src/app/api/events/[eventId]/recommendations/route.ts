@@ -21,7 +21,13 @@ export async function POST(_request: Request, context: { params: Promise<{ event
     where: { eventId_userId: { eventId, userId: user.id } },
     include: {
       intentions: { include: { intention: true } },
-      responses: { include: { answers: { include: { selections: { include: { option: true } } } } } },
+      responses: {
+        include: {
+          answers: {
+            include: { selections: { include: { option: true } } },
+          },
+        },
+      },
     },
   });
   if (!own || own.status !== "ACTIVE") return NextResponse.json({ error: "Join this event first." }, { status: 403 });
