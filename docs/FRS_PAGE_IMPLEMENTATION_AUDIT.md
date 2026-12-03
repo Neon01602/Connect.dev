@@ -123,6 +123,8 @@ This review is a source-code and repository-structure audit. It verifies the pre
 2. Added a working top-of-page anchor for the footer's Back to top link.
 3. Marked the landing event card as an illustrative preview and removed the unsupported fixed attendee count.
 4. Changed the event builder's default primary/secondary colours to neon lime and deep black to match the current Connect.dev identity.
+5. Switched landing-page logo instances to the repository's local public PNG asset, avoiding a runtime dependency on raw GitHub image hosting.
+6. Moved event availability, access-code and capacity validation into a serializable database transaction; concurrent capacity conflicts now return a clear conflict response.
 
 ### Release blockers / next engineering milestones
 
