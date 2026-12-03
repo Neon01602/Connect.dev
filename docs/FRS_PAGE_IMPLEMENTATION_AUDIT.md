@@ -111,7 +111,7 @@ This review is a source-code and repository-structure audit. It verifies the pre
 - The application is a Next.js App Router / React / TypeScript modular monolith using Prisma and PostgreSQL. The repository does not currently define a dedicated automated test script in `package.json`.
 - GitHub Actions runs Prisma client generation, TypeScript typecheck, ESLint and a production build. A passing workflow confirms those checks only; it does not prove database migrations, authorization edge cases, accessibility or browser behaviour.
 - Several authenticated sections (Home, Events, Discover people, Mutual matches, Connection requests, Connections, My Profile and Settings) are views inside the shared `/dashboard` shell. Dedicated routes exist for the event journey, event management, notifications and public participant profiles. Do not assume every section has a standalone URL.
-- The event join capacity check is a count-then-upsert flow and is not atomic with the capacity check. Protect this with a database-safe transaction/locking strategy and concurrency tests before relying on hard capacity limits.
+- Event joining now performs event-state validation, capacity counting and participation upsert inside a PostgreSQL serializable transaction, and returns a conflict on serialization races. This is safer than the earlier count-then-upsert flow, but must still be load-tested against the target Neon database.
 - The network endpoint calculates matches across active event participations and writes match records during reads. This should be moved to a bounded matching job or explicit refresh flow before scaling to large events; avoid unbounded per-request database writes.
 - Account deletion is implemented as deactivation/anonymisation, not a hard physical delete. Retention, event ownership and legal policy need a product decision.
 - LinkedIn import must use approved OAuth access; scraping or bypassing LinkedIn restrictions is not an acceptable substitute.
@@ -131,7 +131,7 @@ This review is a source-code and repository-structure audit. It verifies the pre
 3. Implement approval-based joining or remove the option from all user-facing builder controls until it is supported.
 4. Add managed object storage for profile and event image uploads, including type/size validation.
 5. Implement granular profile visibility and password/email account settings.
-6. Make capacity enforcement concurrency-safe and move match generation out of expensive read paths.
+6. Load-test serializable capacity enforcement and move match generation out of expensive read paths.
 7. Add automated API/integration tests for ownership, event lifecycle, participant scoping, matching privacy, request transitions, account deletion and capacity.
 8. Complete accessibility, responsive-device and two-account end-to-end acceptance testing.
 
