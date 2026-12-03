@@ -33,7 +33,7 @@ export async function GET(request: Request) {
           { participations: { some: { userId: user.id, status: "ACTIVE" } } },
         ],
       },
-      include: { _count: { select: { participations: true } } },
+      include: { branding: true, _count: { select: { participations: true } } },
       orderBy: { createdAt: "desc" },
       take: 100,
     });
@@ -46,7 +46,7 @@ export async function GET(request: Request) {
   }
   const events = await prisma.event.findMany({
     where: { status: { in: ["PUBLISHED", "LIVE"] }, visibility: "PUBLIC" },
-    include: { _count: { select: { participations: true } } },
+    include: { branding: true, _count: { select: { participations: true } } },
     orderBy: { startsAt: "asc" },
     take: 50,
   });
