@@ -91,12 +91,31 @@ export default function LandingPage() {
       </section>
 
       <footer className="landing-footer">
-        <div className="landing-footer-main"><Link href="/" className="landing-brand"><img className="connect-logo landing-connect-logo" src="https://raw.githubusercontent.com/Neon01602/Connect.dev/main/connect-dev-logo-transparent.png" alt="Connect.dev"/></Link><p>Meet better. Connect beyond.<br/>A more meaningful way to network at every event.</p></div>
-        <div className="landing-footer-links">
-          <div><strong>Explore</strong><a href="#how-it-works">How it works</a><a href="#experience">The experience</a><Link href="/">Home</Link></div>
-          <div><strong>Your account</strong><Link href="/login">Sign in</Link><Link href="/register">Create account</Link></div>
+        <div className="landing-footer-top">
+          <div className="landing-footer-brand">
+            <Link href="/" className="landing-brand" aria-label="Connect.dev home">
+              <img className="connect-logo landing-connect-logo" src="https://raw.githubusercontent.com/Neon01602/Connect.dev/main/connect-dev-logo-transparent.png" alt="Connect.dev"/>
+            </Link>
+            <p>Meaningful connections don&apos;t happen by accident. Start with the right people.</p>
+          </div>
+          <div className="landing-footer-navigation">
+            <nav aria-label="Platform links">
+              <span>Platform</span>
+              <a href="#how-it-works">How it works</a>
+              <a href="#experience">The experience</a>
+            </nav>
+            <nav aria-label="Account links">
+              <span>Account</span>
+              <Link href="/login">Sign in</Link>
+              <Link href="/register">Create an account</Link>
+            </nav>
+          </div>
         </div>
-        <div className="landing-footer-bottom"><span>© {new Date().getFullYear()} Connect.dev. All rights reserved.</span><span>One profile. Relevant people. Connections that last.</span></div>
+        <div className="landing-footer-bottom">
+          <span>© {new Date().getFullYear()} Connect.dev. All rights reserved.</span>
+          <span>Meet better. Connect beyond.</span>
+          <a href="#top">Back to top ↑</a>
+        </div>
       </footer>
     </main>
   );
