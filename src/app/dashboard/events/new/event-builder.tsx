@@ -19,7 +19,7 @@ export default function EventBuilder({initialEventId}:{initialEventId?:string}){
  const [theme,setTheme]=useState(""),[motto,setMotto]=useState(""),[objectives,setObjectives]=useState("");
  const [startsAt,setStartsAt]=useState(""),[endsAt,setEndsAt]=useState(""),[format,setFormat]=useState("OFFLINE"),[venue,setVenue]=useState(""),[attendanceUrl,setAttendanceUrl]=useState(""),[capacity,setCapacity]=useState("");
  const [visibility,setVisibility]=useState("PUBLIC"),[joiningPermission,setJoiningPermission]=useState("CODE"),[joiningStatus,setJoiningStatus]=useState("OPEN");
- const [primary,setPrimary]=useState("#536DFF"),[secondary,setSecondary]=useState("#08051F"),[logoUrl,setLogoUrl]=useState(""),[bannerUrl,setBannerUrl]=useState("");
+ const [primary,setPrimary]=useState("#C8FF00"),[secondary,setSecondary]=useState("#090B08"),[logoUrl,setLogoUrl]=useState(""),[bannerUrl,setBannerUrl]=useState("");
  const [sessions,setSessions]=useState<Session[]>([initialSession()]);
  const [questions,setQuestions]=useState<Q[]>([initialQ()]);
  const [availableIntentions,setAvailableIntentions]=useState<{id:string;label:string}[]>([]),[selectedIntentions,setSelectedIntentions]=useState<string[]>([]);
@@ -35,7 +35,7 @@ export default function EventBuilder({initialEventId}:{initialEventId?:string}){
    setStartsAt(e.startsAt?new Date(e.startsAt).toISOString().slice(0,16):"");setEndsAt(e.endsAt?new Date(e.endsAt).toISOString().slice(0,16):"");
    setFormat(e.format);setVenue(e.venue||"");setAttendanceUrl(e.attendanceUrl||"");setCapacity(e.capacity?String(e.capacity):"");
    setVisibility(e.visibility);setJoiningPermission(e.joiningPermission);setJoiningStatus(e.joiningStatus);
-   setPrimary(e.branding?.primary||"#536DFF");setSecondary(e.branding?.secondary||"#08051F");
+   setPrimary(e.branding?.primary||"#C8FF00");setSecondary(e.branding?.secondary||"#090B08");
    setLogoUrl(e.branding?.logoUrl||"");setBannerUrl(e.branding?.bannerUrl||"");
    setSessions(e.sessions.length?e.sessions.map((s:any)=>({...s,startsAt:new Date(s.startsAt).toISOString().slice(0,16),endsAt:new Date(s.endsAt).toISOString().slice(0,16)})):[initialSession()]);
    setAvailableIntentions(data.availableIntentions||[]);setSelectedIntentions(e.intentions.map((x:any)=>x.intentionId));
