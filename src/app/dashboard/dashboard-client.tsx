@@ -7,6 +7,7 @@ import { EventQrGenerator, EventQrScanner } from "@/components/event-qr-tools";
 import ProfileLinkScanner from "@/components/profile-link-scanner";
 import ProfileLinkButtons from "@/components/profile-link-buttons";
 import LoadingState from "@/components/loading-state";
+import EventBrandingPreview from "@/components/event-branding-preview";
 import {
   ArrowRight, Bell, CalendarDays, ChevronLeft, ChevronRight, Compass,
   ContactRound, Handshake, HelpCircle, LayoutDashboard, MapPin, Menu, Plus,
@@ -16,12 +17,14 @@ import {
 type EventItem = {
   id: string; name: string; category: string; date: string; place: string;
   people: number; color: string; description: string; status: string;
+  logoUrl: string | null; bannerUrl: string | null; primary: string; secondary: string;
   accessCode?: string | null; isOwner: boolean;
 };
 
 type EventApiRecord = {
   id: string; name: string; category: string; description: string; startsAt: string;
   venue: string | null; format: string; status: string; createdById: string;
+  branding?: { logoUrl: string | null; bannerUrl: string | null; primary: string; secondary: string } | null;
   accessCode?: string | null; _count?: { participations: number };
 };
 
@@ -123,6 +126,8 @@ export default function DashboardClient({ userName, userId }: { userName: string
     date: new Date(event.startsAt).toLocaleDateString(),
     place: event.venue || event.format, people: event._count?.participations ?? 0,
     color: "linear-gradient(120deg,#263212,#11150d)", description: event.description,
+    logoUrl: event.branding?.logoUrl ?? null, bannerUrl: event.branding?.bannerUrl ?? null,
+    primary: event.branding?.primary ?? "#C8FF00", secondary: event.branding?.secondary ?? "#090B08",
     status: event.status, accessCode: event.accessCode ?? null, isOwner: event.createdById === userId,
   }), [userId]);
 
@@ -576,7 +581,7 @@ function EmptyState({icon,title,body,action}:{icon:React.ReactNode;title:string;
 
 function EventCard({event,onOpen,onPublish}:{event:EventItem;onOpen:()=>void;onPublish:()=>void}) {
   return <article className="card event-card">
-    <div className="event-cover" style={{background:event.color}}><span className="event-tag">{event.category} · {event.status}</span><strong>{event.name}</strong></div>
+    <div className="event-cover" style={{background:event.color}}><EventBrandingPreview name={event.name} logoUrl={event.logoUrl} bannerUrl={event.bannerUrl} primary={event.primary} secondary={event.secondary} compact/><span className="event-tag">{event.category} · {event.status}</span></div>
     <div className="event-summary">
       <div className="event-meta"><span><CalendarDays size={12}/>{event.date}</span><span><MapPin size={12}/>{event.place}</span></div>
       <div className="event-summary-footer">
