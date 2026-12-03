@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 function safeImageUrl(value?: string | null) {
   if (!value) return "";
@@ -31,6 +31,8 @@ export default function EventBrandingPreview({
   const [bannerFailed, setBannerFailed] = useState(false);
   const logo = safeImageUrl(logoUrl);
   const banner = safeImageUrl(bannerUrl);
+  useEffect(() => setLogoFailed(false), [logoUrl]);
+  useEffect(() => setBannerFailed(false), [bannerUrl]);
   const initials = name.trim().split(/\\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join("").toUpperCase() || "E";
 
   return (
