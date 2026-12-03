@@ -15,75 +15,83 @@ export async function GET() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
 
-  const participations = await prisma.eventParticipation.findMany({
-    where: { userId: user.id, status: "ACTIVE" },
-    include: {
-      event: {
-        include: {
-          participations: {
-            where: { status: "ACTIVE" },
-            include: {
-              user: { include: { profile: { include: { skills: true, interests: true } } } },
-              intentions: { include: { intention: true } },
-              responses: { include: { answers: { include: { selections: { include: { option: true } } } } } },
+  const [participations, ownProfile] = await Promise.all([
+    prisma.eventParticipation.findMany({
+      where: { userId: user.id, status: "ACTIVE" },
+      select: {
+        id: true, eventId: true,
+        intentions: { select: { intention: { select: { code: true } } } },
+        responses: { select: { answers: { select: { textValue: true, selections: { select: { option: { select: { label: true } } } } } } },
+        event: {
+          select: {
+            name: true,
+            participations: {
+              where: { status: "ACTIVE" },
+              select: {
+                id: true, userId: true,
+                user: { select: { profile: { select: {
+                  displayName: true, headline: true, organisation: true, location: true,
+                  avatarUrl: true, discoverable: true, skills: { select: { name: true } },
+                  interests: { select: { name: true } },
+                } } } },
+                intentions: { select: { intention: { select: { code: true } } } },
+                responses: { select: { answers: { select: { textValue: true, selections: { select: { option: { select: { label: true } } } } } } },
+              },
             },
           },
         },
       },
-    },
-  });
+    }),
+    prisma.profile.findUnique({
+      where: { userId: user.id },
+      select: { organisation: true, skills: { select: { name: true } }, interests: { select: { name: true } } },
+    }),
+  ]);
 
-  const ownProfile = await prisma.profile.findUnique({
-    where: { userId: user.id }, include: { skills: true, interests: true },
-  });
   const ownSkills = ownProfile?.skills.map(item => item.name) ?? [];
   const ownInterests = ownProfile?.interests.map(item => item.name) ?? [];
-  const ownParticipationDetails = await prisma.eventParticipation.findMany({
-    where: { userId: user.id, status: "ACTIVE" },
-    include: { intentions: { include: { intention: true } }, responses: { include: { answers: { include: { selections: { include: { option: true } } } } } } },
-  });
-  const ownByEvent = new Map(ownParticipationDetails.map(item => [item.eventId, item]));
-
   const mutuals = new Map<string, {
     userId: string; displayName: string; headline: string; organisation: string;
     location: string; avatarUrl: string | null; skills: string[]; interests: string[];
     score: number; reasons: string[]; eventId: string; eventName: string;
   }>();
+  const mutualMatchRows = new Map<string, { eventId: string; participantLow: string; participantHigh: string; score: number }>();
 
   for (const ownParticipation of participations) {
+    const ownGoals = ownParticipation.intentions.map(item => item.intention.code);
+    const ownAnswers = ownParticipation.responses.flatMap(response =>
+      response.answers.flatMap(answer => [answer.textValue || "", ...answer.selections.map(selection => selection.option.label)])
+    );
+
     for (const other of ownParticipation.event.participations) {
       if (other.userId === user.id) continue;
       const profile = other.user.profile;
       if (!profile || !profile.discoverable) continue;
+
       const skills = profile.skills.map(item => item.name);
       const interests = profile.interests.map(item => item.name);
       const skillMatch = overlapScore(ownSkills, skills);
       const interestMatch = overlapScore(ownInterests, interests);
       const sameOrganisation = Boolean(ownProfile?.organisation && profile.organisation &&
         normalise(ownProfile.organisation) === normalise(profile.organisation));
-      const skillPoints = typeof skillMatch === "object" ? skillMatch.ratio * 25 : 0;
-      const interestPoints = typeof interestMatch === "object" ? interestMatch.ratio * 25 : 0;
-      const ownEventParticipation = ownByEvent.get(ownParticipation.eventId);
-      const ownGoals = ownEventParticipation?.intentions.map(item => item.intention.code) ?? [];
-      const otherGoals = other.intentions.map(item => item.intention.code);
-      const goalMatch = overlapScore(ownGoals, otherGoals);
-      const ownAnswers = ownEventParticipation?.responses.flatMap(r => r.answers.flatMap(a => [a.textValue || "", ...a.selections.map(s => s.option.label)])) ?? [];
-      const otherAnswers = other.responses.flatMap(r => r.answers.flatMap(a => [a.textValue || "", ...a.selections.map(s => s.option.label)]));
+      const goalMatch = overlapScore(ownGoals, other.intentions.map(item => item.intention.code));
+      const otherAnswers = other.responses.flatMap(response =>
+        response.answers.flatMap(answer => [answer.textValue || "", ...answer.selections.map(selection => selection.option.label)])
+      );
       const answerMatch = overlapScore(ownAnswers, otherAnswers);
-      const score = Math.round(skillPoints + interestPoints +
+      const score = Math.round(
+        (typeof skillMatch === "object" ? skillMatch.ratio * 25 : 0) +
+        (typeof interestMatch === "object" ? interestMatch.ratio * 25 : 0) +
         (typeof goalMatch === "object" ? goalMatch.ratio * 30 : 0) +
         (typeof answerMatch === "object" ? answerMatch.ratio * 15 : 0) +
-        (sameOrganisation ? 5 : 0));
+        (sameOrganisation ? 5 : 0)
+      );
       if (score < 15) continue;
 
-      const low = [ownParticipation.id, other.id].sort()[0];
-      const high = [ownParticipation.id, other.id].sort()[1];
-      await prisma.mutualMatch.upsert({
-        where: { eventId_participantLow_participantHigh: {
-          eventId: ownParticipation.eventId, participantLow: low, participantHigh: high,
-        } },
-        create: { eventId: ownParticipation.eventId, participantLow: low, participantHigh: high, score },
-        update: { score, detectedAt: new Date() },
+      const [participantLow, participantHigh] = [ownParticipation.id, other.id].sort();
+      const mutualKey = ownParticipation.eventId + ":" + participantLow + ":" + participantHigh;
+      mutualMatchRows.set(mutualKey, {
+        eventId: ownParticipation.eventId, participantLow, participantHigh, score,
       });
 
       const reasons = [
@@ -106,6 +114,15 @@ export async function GET() {
     }
   }
 
+  // One bulk insert replaces a serial database upsert for every matched pair.
+  // Existing rows are retained; they are used as a mutual-match existence signal.
+  if (mutualMatchRows.size) {
+    await prisma.mutualMatch.createMany({
+      data: [...mutualMatchRows.values()],
+      skipDuplicates: true,
+    });
+  }
+
   const [incomingRequests, outgoingRequests, connections] = await Promise.all([
     prisma.connectionRequest.findMany({
       where: { receiverId: user.id, status: "PENDING" },
@@ -124,7 +141,17 @@ export async function GET() {
     }),
   ]);
 
-  const connectedIds = new Set(connections.map(item => item.userLowId === user.id ? item.userHighId : item.userLowId));
+  // Fetch the other side of every connection in one query instead of N+1 lookups.
+  const otherUserIds = [...new Set(connections.map(item =>
+    item.userLowId === user.id ? item.userHighId : item.userLowId
+  ))];
+  const otherUsers = otherUserIds.length ? await prisma.user.findMany({
+    where: { id: { in: otherUserIds } },
+    select: { id: true, profile: { select: { displayName: true, headline: true, organisation: true, location: true, avatarUrl: true } } },
+  }) : [];
+  const otherUserById = new Map(otherUsers.map(item => [item.id, item]));
+  const connectedIds = new Set(otherUserIds);
+
   return NextResponse.json({
     mutuals: [...mutuals.values()].filter(item => !connectedIds.has(item.userId)),
     incomingRequests: incomingRequests.filter(item => !item.dismissal).map(item => ({
@@ -139,9 +166,9 @@ export async function GET() {
         headline: item.receiver.profile?.headline || "", avatarUrl: item.receiver.profile?.avatarUrl || null },
       event: item.event,
     })),
-    connections: await Promise.all(connections.map(async item => {
+    connections: connections.map(item => {
       const otherId = item.userLowId === user.id ? item.userHighId : item.userLowId;
-      const other = await prisma.user.findUnique({ where: { id: otherId }, include: { profile: true } });
+      const other = otherUserById.get(otherId);
       return {
         id: item.id, connectedAt: item.connectedAt,
         person: { id: otherId, displayName: other?.profile?.displayName || "Connect.dev member",
@@ -149,6 +176,6 @@ export async function GET() {
           location: other?.profile?.location || "", avatarUrl: other?.profile?.avatarUrl || null },
         event: { id: item.request.event.id, name: item.request.event.name },
       };
-    })),
+    }),
   });
 }
