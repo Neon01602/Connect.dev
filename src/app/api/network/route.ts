@@ -35,7 +35,16 @@ export async function GET() {
                   interests: { select: { name: true } },
                 } } } },
                 intentions: { select: { intention: { select: { code: true } } } },
-                responses: { select: { answers: { select: { textValue: true, selections: { select: { option: { select: { label: true } } } } } } },
+                responses: {
+                  select: {
+                    answers: {
+                      select: {
+                        textValue: true,
+                        selections: { select: { option: { select: { label: true } } } },
+                      },
+                    },
+                  },
+                },
               },
             },
           },
