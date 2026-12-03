@@ -2003,3 +2003,54 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 .profile-confirm-actions .btn-primary{background:#c8ff00;border-color:#c8ff00;color:#10130a}
 @media(prefers-reduced-motion:no-preference){.public-profile-stat-card,.public-profile-section,.public-profile-side-card{transition:border-color .18s ease,transform .18s ease}.public-profile-stat-card:hover,.public-profile-section:hover,.public-profile-side-card:hover{border-color:#4b6036}}
 @media(max-width:560px){.public-profile-hero{border-radius:17px}.public-profile-stat-card,.public-profile-section,.public-profile-side-card{border-radius:13px}}
+
+/* Landing footer v2 — compact, editorial and responsive */
+.landing-footer{
+  display:block;
+  width:100%;
+  max-width:none;
+  margin:0;
+  padding:clamp(38px,5vw,66px) clamp(20px,6vw,88px) 22px;
+  border-top:1px solid #303729;
+  background:linear-gradient(180deg,#0b0e09 0%,#070907 100%);
+  color:#f3f0df;
+}
+.landing-footer-top{
+  width:min(100%,1280px);
+  margin:0 auto;
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:48px;
+}
+.landing-footer-brand{max-width:360px;min-width:0}
+.landing-footer-brand .landing-connect-logo{display:block;width:178px;max-width:100%;height:auto;max-height:62px;object-fit:contain;object-position:left center}
+.landing-footer-brand p{max-width:290px;margin:15px 0 0;color:#a5ad99;font-size:12px;line-height:1.8}
+.landing-footer-navigation{display:flex;justify-content:flex-end;gap:clamp(48px,8vw,112px)}
+.landing-footer-navigation nav{display:grid;align-content:start;gap:13px;min-width:118px}
+.landing-footer-navigation nav>span{margin-bottom:3px;color:#c8ff00;font-size:10px;font-weight:700;letter-spacing:1.25px;text-transform:uppercase}
+.landing-footer-navigation nav>a{width:max-content;max-width:100%;color:#b9c1ad;font-size:12px;line-height:1.5;text-decoration:none;transition:color .18s ease}
+.landing-footer-navigation nav>a:hover{color:#c8ff00}
+.landing-footer-bottom{
+  width:min(100%,1280px);
+  margin:42px auto 0;
+  padding-top:17px;
+  border-top:1px solid #283024;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:18px;
+  color:#818b76;
+  font-size:10px;
+  line-height:1.6;
+}
+.landing-footer-bottom>a{color:#aeb79f;text-decoration:none;white-space:nowrap}
+.landing-footer-bottom>a:hover{color:#c8ff00}
+@media(max-width:680px){
+  .landing-footer{padding:38px 21px 22px}
+  .landing-footer-top{flex-direction:column;gap:30px}
+  .landing-footer-brand .landing-connect-logo{width:158px}
+  .landing-footer-navigation{width:100%;justify-content:flex-start;gap:clamp(42px,13vw,82px)}
+  .landing-footer-bottom{margin-top:30px;align-items:flex-start;flex-direction:column;gap:7px}
+}
+@media(prefers-reduced-motion:reduce){.landing-footer-navigation nav>a{transition:none}}
