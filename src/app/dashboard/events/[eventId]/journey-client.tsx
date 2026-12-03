@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Route } from "next";
 import LoadingState from "@/components/loading-state";
+import EventBrandingPreview from "@/components/event-branding-preview";
 
 type Question={id:string;prompt:string;type:"SINGLE_CHOICE"|"MULTIPLE_CHOICE"|"DROPDOWN"|"TEXT"|"LONG_TEXT";required:boolean;allowOther:boolean;placeholder:string|null;options:{id:string;label:string;isOther:boolean}[]};
 type Recommendation={userId:string;rank:number;score:number;reasons:string[];displayName:string;headline:string;organisation:string;location:string;avatarUrl:string|null};
@@ -55,7 +56,7 @@ export default function EventJourney({eventId,stage}:{eventId:string;stage:"welc
  const title=stage==="welcome"?"Welcome to the event":stage==="questionnaire"?"Get to know you":stage==="intentions"?"What are you looking for?":"People you may want to meet";
  if(loading)return <main className="journey-shell"><LoadingState label="Loading event workspace" variant="card"/></main>;
  return <main className="journey-shell"><div className="journey-top"><Link href="/dashboard">← Dashboard</Link><span>{event?.name||"Event workspace"}</span></div>
-  <section className="card journey-card"><div className="journey-eyebrow">CONNECT.DEV · EVENT JOURNEY</div><h1>{title}</h1><p className="journey-description">{event?.name}</p>
+  <section className="card journey-card">{event&&<EventBrandingPreview name={event.name} logoUrl={event.branding?.logoUrl} bannerUrl={event.branding?.bannerUrl} primary={event.branding?.primary} secondary={event.branding?.secondary}/>}<div className="journey-eyebrow">CONNECT.DEV · EVENT JOURNEY</div><h1>{title}</h1><p className="journey-description">{event?.name}</p>
    <div className="journey-steps">{["welcome","questionnaire","intentions","recommendations"].map((s,i)=><span className={["welcome","questionnaire","intentions","recommendations"].indexOf(stage)>=i?"done":""} key={s}>{i+1}. {["Welcome","Questionnaire","Intentions","People"][i]}</span>)}</div>
    {error&&<div className="journey-alert error">{error}</div>}{success&&<div className="journey-alert success">{success}</div>}
    {stage==="welcome"&&<div className="journey-content">
