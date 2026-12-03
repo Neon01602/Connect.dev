@@ -138,3 +138,22 @@ This review is a source-code and repository-structure audit. It verifies the pre
 8. Complete accessibility, responsive-device and two-account end-to-end acceptance testing.
 
 **Release status remains: partial implementation. Connect.dev is not yet FRS-complete or production-certified.**
+
+
+## Production-readiness optimisation milestone — 2026-12-03
+
+The first application-code optimisation pass has been committed:
+
+- `GET /api/network` now selects only the fields needed for matching instead of loading full nested records, reuses the active participation's own event-scoped intentions and questionnaire answers (removing a duplicate participation query), and batches newly detected mutual-match inserts with `createMany(skipDuplicates)` instead of awaiting one upsert per pair.
+- Connection cards now load all counterpart users in one `user.findMany` query instead of issuing one query per connection.
+- Recommendation generation now bounds synchronous candidate evaluation to 500 participants and returns an explicit conflict response above that threshold, rather than allowing an unbounded request to consume application memory and execution time.
+- Recommendation rows are inserted in one `createMany` operation rather than an array of per-row upserts.
+- Recommendation scoring now respects disabled matching criteria and calculates the weighted score using enabled criteria only.
+- Added Prisma indexes for event/status/completion candidate lookup, recommendation retrieval, mutual-match participant lookups and both sides of active connection lookup. The matching SQL migration is at `prisma/migrations/20261203150000_network_matching_query_indexes/migration.sql`.
+
+### Important remaining scale work
+
+- Matching still runs synchronously for events with up to 500 eligible candidates. Events above that limit are deliberately rejected with a clear response until the SQS + worker-Lambda background matching flow is implemented.
+- The network endpoint still computes event matches during the dashboard read and bulk-inserts newly detected match pairs. The next milestone should move this calculation to an idempotent background job and make the dashboard read-only.
+- The 500-candidate limit is a safety boundary, not a benchmarked capacity claim. Run Prisma validation, typecheck, lint, production build, migration deployment and representative k6 tests before treating these changes as release-ready.
+- The new indexes must be applied to the production PostgreSQL database using the migration workflow; updating `schema.prisma` alone does not create them in the live database.
