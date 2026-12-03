@@ -38,7 +38,13 @@ export async function POST(_request: Request, context: { params: Promise<{ event
       include: {
         user: { include: { profile: { include: { skills: true, interests: true } } } },
         intentions: { include: { intention: true } },
-        responses: { include: { answers: { include: { selections: { include: { option: true } } } } },
+        responses: {
+          include: {
+            answers: {
+              include: { selections: { include: { option: true } } },
+            },
+          },
+        },
       },
     }),
   ]);
