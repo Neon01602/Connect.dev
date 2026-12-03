@@ -204,6 +204,7 @@ model EventParticipation {
   incomingRecommendations Recommendation[] @relation("RecommendationTarget")
   @@unique([eventId, userId])
   @@index([userId, joinedAt])
+  @@index([eventId, status, intentionsCompletedAt])
 }
 
 model NetworkingIntention {
@@ -361,6 +362,7 @@ model Recommendation {
   target             EventParticipation @relation("RecommendationTarget", fields: [targetParticipationId], references: [id], onDelete: Cascade)
   @@unique([matchingRunId, sourceParticipationId, targetParticipationId])
   @@index([sourceParticipationId, rank])
+  @@index([matchingRunId, sourceParticipationId, rank])
 }
 
 model MutualMatch {
@@ -371,6 +373,8 @@ model MutualMatch {
   score          Decimal @db.Decimal(5,2)
   detectedAt     DateTime @default(now())
   @@unique([eventId, participantLow, participantHigh])
+  @@index([eventId, participantLow])
+  @@index([eventId, participantHigh])
 }
 
 model ConnectionRequest {
@@ -410,6 +414,8 @@ model Connection {
   removedAt          DateTime?
   request            ConnectionRequest @relation(fields: [requestId], references: [id])
   @@unique([userLowId, userHighId])
+  @@index([userLowId, status, connectedAt])
+  @@index([userHighId, status, connectedAt])
 }
 
 model Notification {
